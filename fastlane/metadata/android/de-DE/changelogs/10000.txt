@@ -1,0 +1,1 @@
+Erste Version von EchoRoom: Offline RT60-Analyzer, Ray-Trace-Karte und KI-Akustikplaner.

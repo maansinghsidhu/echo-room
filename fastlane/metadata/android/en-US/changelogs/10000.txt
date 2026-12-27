@@ -1,0 +1,1 @@
+Initial release of EchoRoom: offline RT60 room acoustics analyzer, ray-trace reflection map, and AI room treatment planner.

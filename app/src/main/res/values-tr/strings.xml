@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">RT60 Yakala</string>
+    <string name="shortcut_capture_long">RT60 Oda İmpulsu Yakala</string>
+    <string name="shortcut_raytrace_short">Işın İzleme</string>
+    <string name="shortcut_raytrace_long">2D Oda Yansıma Haritası</string>
+    <string name="tab_decay">Sönümleme</string>
+    <string name="tab_raytrace">Işın İzleme</string>
+    <string name="tab_treatment">Yapay Zeka Planı</string>
+    <string name="tab_studio">Stüdyo</string>
+    <string name="action_capture_clap">El Çırpma RT60 Yakala</string>
+    <string name="action_capture_sweep">Logaritmik Sine Sweep</string>
+    <string name="action_demo_impulse">Stüdyo Referans İmpulsu</string>
+    <string name="action_import_cal">.cal Mikrofon İçe Aktar</string>
+    <string name="action_share_sweep_wav">Sweep WAV Paylaş</string>
+    <string name="action_export_csv">CSV Dışa Aktar</string>
+    <string name="action_export_pdf">Markalı PDF Dışa Aktar</string>
+    <string name="action_share_brief">Özeti Paylaş (Ücretsiz)</string>
+    <string name="action_generate_plan">Akustik Panel Planı Oluştur</string>
+    <string name="action_upgrade_pro">EchoRoom Pro\'ya Yükselt</string>
+    <string name="action_restore_purchases">Satın Alımları Geri Yükle</string>
+    <string name="action_google_signin">Google ile Giriş Yap</string>
+    <string name="action_sync_cloud">Çalışma Alanını Eşitle</string>
+    <string name="label_raytrace_title">2D Ayna Görüntüsü Işın İzleme</string>
+    <string name="label_modes_title">Durand Dalga Modları</string>
+    <string name="label_first_reflections">İlk Yansıma Duvar Çarpışma Koordinatları</string>
+    <string name="label_ai_planner">Yapay Zeka Oda Fotoğrafı Akustik Planlayıcısı</string>
+    <string name="label_unprocessed_mic">RAW Mikrofon Kaynağını Tercih Et (UNPROCESSED)</string>
+    <string name="label_metric_units">Metrik Birimler (Metre)</string>
+    <string name="label_dynamic_color">Material You Dinamik Renk</string>
+    <string name="label_preview_pro">Pro Önizlemeyi Test Et (Çevrimdışı QA)</string>
+    <string name="label_room_profiles">Stüdyo Oda Profilleri</string>
+    <string name="label_empty_impulse">İlk Akustik İmpuls İçin Hazır</string>
+</resources>

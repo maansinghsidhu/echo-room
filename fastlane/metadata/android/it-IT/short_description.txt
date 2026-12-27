@@ -1,0 +1,1 @@
+Analizzatore acustico RT60 offline e laboratorio ray-trace.

@@ -1,0 +1,1 @@
+Rilis awal EchoRoom: penganalisis RT60 offline, peta ray-trace, dan perencana akustik AI.

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">RT60 कैप्चर करें</string>
+    <string name="shortcut_capture_long">RT60 रूम इंपल्स कैप्चर करें</string>
+    <string name="shortcut_raytrace_short">रे-ट्रace</string>
+    <string name="shortcut_raytrace_long">2D रूम रिफ्लेक्शन मैप</string>
+    <string name="tab_decay">क्षay (Decay)</string>
+    <string name="tab_raytrace">रे-ट्रace</string>
+    <string name="tab_treatment">AI प्लान</string>
+    <string name="tab_studio">स्टूडियो</string>
+    <string name="action_capture_clap">ताली से RT60 कैप्चर</string>
+    <string name="action_capture_sweep">लॉग-साइन स्वीप</string>
+    <string name="action_demo_impulse">स्टूडियो संदर्भ इंपल्स</string>
+    <string name="action_import_cal">.cal माइक आयात करें</string>
+    <string name="action_share_sweep_wav">स्वीप WAV साझा करें</string>
+    <string name="action_export_csv">CSV निर्यात करें</string>
+    <string name="action_export_pdf">ब्रांडेड PDF निर्यात करें</string>
+    <string name="action_share_brief">विवरण साझा करें (मुफ्त)</string>
+    <string name="action_generate_plan">पैनल प्लान बनाएं</string>
+    <string name="action_upgrade_pro">EchoRoom Pro में अपग्रेड करें</string>
+    <string name="action_restore_purchases">खरीद बहाल करें</string>
+    <string name="action_google_signin">Google के साथ साइन इन करें</string>
+    <string name="action_sync_cloud">सिंक वर्कस्पेस</string>
+    <string name="label_raytrace_title">2D मिरर-इमेज रे-ट्रेस</string>
+    <string name="label_modes_title">स्टैंडिंग-वेव मोड</string>
+    <string name="label_first_reflections">पहली परावर्तन दीवार स्ट्राइक कोऑर्डिनेट्स</string>
+    <string name="label_ai_planner">AI रूम-फोटो एकॉस्टिक प्लानर</string>
+    <string name="label_unprocessed_mic">UNPROCESSED रॉ माइक स्रोत पसंद करें</string>
+    <string name="label_metric_units">मीट्रिक इकाइयां (मीटर)</string>
+    <string name="label_dynamic_color">मटेरियल यू डायनेमिक कलर</string>
+    <string name="label_preview_pro">प्रो पूर्वावलोकन परीक्षण (ऑफलाइन QA)</string>
+    <string name="label_room_profiles">स्टूडियो रूम प्रोफाइल</string>
+    <string name="label_empty_impulse">प्रथम ध्वनिक इंपल्स के लिए तैयार</string>
+</resources>

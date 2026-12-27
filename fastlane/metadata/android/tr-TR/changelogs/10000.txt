@@ -1,0 +1,1 @@
+EchoRoom\'un ilk sürümü: Çevrimdışı RT60 analizörü, ışın izleme haritası ve yapay zeka akustik planlayıcısı.

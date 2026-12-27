@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">Cattura RT60</string>
+    <string name="shortcut_capture_long">Cattura impulso stanza RT60</string>
+    <string name="shortcut_raytrace_short">Ray-trace</string>
+    <string name="shortcut_raytrace_long">Mappa riflessioni 2D stanza</string>
+    <string name="tab_decay">Decadimento</string>
+    <string name="tab_raytrace">Ray-trace</string>
+    <string name="tab_treatment">Piano IA</string>
+    <string name="tab_studio">Studio</string>
+    <string name="action_capture_clap">Cattura RT60 con battito</string>
+    <string name="action_capture_sweep">Sweep seno logaritmico</string>
+    <string name="action_demo_impulse">Impulso di riferimento studio</string>
+    <string name="action_import_cal">Importa mic .cal</string>
+    <string name="action_share_sweep_wav">Condividi WAV sweep</string>
+    <string name="action_export_csv">Esporta CSV</string>
+    <string name="action_export_pdf">Esporta PDF brandizzato</string>
+    <string name="action_share_brief">Condividi report (Gratis)</string>
+    <string name="action_generate_plan">Genera piano pannelli</string>
+    <string name="action_upgrade_pro">Passa a EchoRoom Pro</string>
+    <string name="action_restore_purchases">Ripristina acquisti</string>
+    <string name="action_google_signin">Accedi con Google</string>
+    <string name="action_sync_cloud">Sincronizza spazio</string>
+    <string name="label_raytrace_title">Tracciamento a specchio 2D</string>
+    <string name="label_modes_title">Modi di onda stazionaria</string>
+    <string name="label_first_reflections">Coordinate impatto prime riflessioni</string>
+    <string name="label_ai_planner">Pianificatore acustico stanza IA</string>
+    <string name="label_unprocessed_mic">Usa microfono RAW (UNPROCESSED)</string>
+    <string name="label_metric_units">Unità metriche (Metri)</string>
+    <string name="label_dynamic_color">Colore dinamico Material You</string>
+    <string name="label_preview_pro">Test anteprima Pro (QA offline)</string>
+    <string name="label_room_profiles">Profili stanza studio</string>
+    <string name="label_empty_impulse">Pronto per il primo impulso acustico</string>
+</resources>

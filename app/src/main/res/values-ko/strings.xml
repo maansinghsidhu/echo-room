@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">RT60 측정</string>
+    <string name="shortcut_capture_long">RT60 룸 임펄스 측정</string>
+    <string name="shortcut_raytrace_short">레이트레이스</string>
+    <string name="shortcut_raytrace_long">2D 룸 반사 맵</string>
+    <string name="tab_decay">감쇠</string>
+    <string name="tab_raytrace">레이트레이스</string>
+    <string name="tab_treatment">AI 플랜</string>
+    <string name="tab_studio">스튜디오</string>
+    <string name="action_capture_clap">박수 RT60 측정</string>
+    <string name="action_capture_sweep">로그 사인 스윕</string>
+    <string name="action_demo_impulse">스튜디오 기준 임펄스</string>
+    <string name="action_import_cal">.cal 마이크 보정 파일 import</string>
+    <string name="action_share_sweep_wav">스윕 WAV 공유</string>
+    <string name="action_export_csv">CSV 내보내기</string>
+    <string name="action_export_pdf">브랜드 PDF 내보내기</string>
+    <string name="action_share_brief">요약 공유 (무료)</string>
+    <string name="action_generate_plan">패널 배치 플랜 생성</string>
+    <string name="action_upgrade_pro">EchoRoom Pro 업그레이드</string>
+    <string name="action_restore_purchases">구매 복원</string>
+    <string name="action_google_signin">Google로 로그인</string>
+    <string name="action_sync_cloud">워크스페이스 동기화</string>
+    <string name="label_raytrace_title">2D 미러 이미지 레이트레이스</string>
+    <string name="label_modes_title">정재파 모드</string>
+    <string name="label_first_reflections">1차 반사음 벽면 타격 좌표</string>
+    <string name="label_ai_planner">AI 룸 사진 어쿠스틱 플래너</string>
+    <string name="label_unprocessed_mic">RAW 마이크 소스 우선 사용 (UNPROCESSED)</string>
+    <string name="label_metric_units">미터법 단위 (미터)</string>
+    <string name="label_dynamic_color">Material You 다이나믹 컬러</string>
+    <string name="label_preview_pro">Pro 미리보기 테스트 (오프라인 QA)</string>
+    <string name="label_room_profiles">스튜디오 룸 프로필</string>
+    <string name="label_empty_impulse">첫 번째 음향 임펄스 대기 중</string>
+</resources>

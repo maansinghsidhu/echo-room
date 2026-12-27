@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">Capturar RT60</string>
+    <string name="shortcut_capture_long">Capturar impulso de sala RT60</string>
+    <string name="shortcut_raytrace_short">Trazo de rayos</string>
+    <string name="shortcut_raytrace_long">Mapa de reflexión 2D de sala</string>
+    <string name="tab_decay">Decaimiento</string>
+    <string name="tab_raytrace">Trazo de rayos</string>
+    <string name="tab_treatment">Plan IA</string>
+    <string name="tab_studio">Estudio</string>
+    <string name="action_capture_clap">Capturar RT60 por palmada</string>
+    <string name="action_capture_sweep">Barrido de seno logarítmico</string>
+    <string name="action_demo_impulse">Impulso de referencia de estudio</string>
+    <string name="action_import_cal">Importar mic .cal</string>
+    <string name="action_share_sweep_wav">Compartir WAV de barrido</string>
+    <string name="action_export_csv">Exportar CSV</string>
+    <string name="action_export_pdf">Exportar PDF con marca</string>
+    <string name="action_share_brief">Compartir resumen (Gratis)</string>
+    <string name="action_generate_plan">Generar plan de paneles</string>
+    <string name="action_upgrade_pro">Actualizar a EchoRoom Pro</string>
+    <string name="action_restore_purchases">Restaurar compras</string>
+    <string name="action_google_signin">Iniciar sesión con Google</string>
+    <string name="action_sync_cloud">Sincronizar espacio</string>
+    <string name="label_raytrace_title">Trazo de rayos en espejo 2D</string>
+    <string name="label_modes_title">Modos de onda estacionaria</string>
+    <string name="label_first_reflections">Coordenadas de impacto en primer reflexión</string>
+    <string name="label_ai_planner">Planificador acústico de sala con IA</string>
+    <string name="label_unprocessed_mic">Preferir fuente de micrófono RAW (UNPROCESSED)</string>
+    <string name="label_metric_units">Unidades métricas (Metros)</string>
+    <string name="label_dynamic_color">Color dinámico Material You</string>
+    <string name="label_preview_pro">Probar vista previa Pro (QA offline)</string>
+    <string name="label_room_profiles">Perfiles de sala de estudio</string>
+    <string name="label_empty_impulse">Listo para el primer impulso acústico</string>
+</resources>

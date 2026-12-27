@@ -1,0 +1,12 @@
+EchoRoom adalah suite akustik ruangan dan analisis reverberasi RT60 profesional yang dapat berjalan secara offline untuk insinyur audio dan desainer studio.
+
+Fitur Utama:
+- Penganalisis RT60 63 Hz - 8 kHz Offline: Menghitung EDT, T20, T30, dan pita oktaf menggunakan impuls tepukan atau sapuan sinus log.
+- Bypass Mic RAW UNPROCESSED: Melewati kontrol penguatan otomatis (AGC) sistem untuk pengukuran akustik yang akurat.
+- Dukungan Mic Pengukuran Eksternal: Impor file kalibrasi .cal dan .txt melalui SAF.
+- Pelacakan Sinar Cermin 2D: Peta refleksi ruangan interaktif untuk koordinat pantulan pertama dan mode gelombang berdiri.
+- Perencana Pro Gemini 2.5 Flash: Perencana panel akustik AI multimodal dengan ekspor PDF bermerek dan sinkronisasi awan.
+
+Monetisasi:
+- Tingkat Gratis: Penganalisis RT60 100% offline, pemecah 2D, dan mode RAW tanpa iklan.
+- Tingkat Pro: Langganan $5.99/bulan, $34.99/tahun, atau seumur hidup $69.99 untuk AI, PDF, dan sinkronisasi awan.

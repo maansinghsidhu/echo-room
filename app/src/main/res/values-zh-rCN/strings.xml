@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">捕获 RT60</string>
+    <string name="shortcut_capture_long">捕获房间脉冲 RT60</string>
+    <string name="shortcut_raytrace_short">射线追踪</string>
+    <string name="shortcut_raytrace_long">2D 房间反射地图</string>
+    <string name="tab_decay">衰减</string>
+    <string name="tab_raytrace">射线追踪</string>
+    <string name="tab_treatment">AI 方案</string>
+    <string name="tab_studio">工作室</string>
+    <string name="action_capture_clap">拍手捕获 RT60</string>
+    <string name="action_capture_sweep">对数正弦扫频</string>
+    <string name="action_demo_impulse">工作室参考脉冲</string>
+    <string name="action_import_cal">导入 .cal 麦克风校准</string>
+    <string name="action_share_sweep_wav">分享扫频 WAV</string>
+    <string name="action_export_csv">导出 CSV</string>
+    <string name="action_export_pdf">导出品牌 PDF</string>
+    <string name="action_share_brief">分享简介 (免费)</string>
+    <string name="action_generate_plan">生成声学面板方案</string>
+    <string name="action_upgrade_pro">升级到 EchoRoom Pro</string>
+    <string name="action_restore_purchases">恢复购买</string>
+    <string name="action_google_signin">使用 Google 登录</string>
+    <string name="action_sync_cloud">同步工作区</string>
+    <string name="label_raytrace_title">2D 镜像射线追踪</string>
+    <string name="label_modes_title">驻波频率模式</string>
+    <string name="label_first_reflections">一次反射墙面撞击坐标</string>
+    <string name="label_ai_planner">AI 房间照片声学规划器</string>
+    <string name="label_unprocessed_mic">优先使用 UNPROCESSED 原始麦克风</string>
+    <string name="label_metric_units">公制单位 (米)</string>
+    <string name="label_dynamic_color">Material You 动态色彩</string>
+    <string name="label_preview_pro">测试 Pro 预览 (离线 QA)</string>
+    <string name="label_room_profiles">工作室房间配置文件</string>
+    <string name="label_empty_impulse">等待首次声学脉冲</string>
+</resources>

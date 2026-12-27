@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">RT60計測</string>
+    <string name="shortcut_capture_long">RT60ルームインパルス計測</string>
+    <string name="shortcut_raytrace_short">レイトレース</string>
+    <string name="shortcut_raytrace_long">2Dルーム反射マップ</string>
+    <string name="tab_decay">減衰</string>
+    <string name="tab_raytrace">レイトレース</string>
+    <string name="tab_treatment">AIプラン</string>
+    <string name="tab_studio">スタジオ</string>
+    <string name="action_capture_clap">手拍子RT60計測</string>
+    <string name="action_capture_sweep">対数正弦波スイープ</string>
+    <string name="action_demo_impulse">スタジオ基準インパルス</string>
+    <string name="action_import_cal">.calマイク補正インポート</string>
+    <string name="action_share_sweep_wav">スイープWAV共有</string>
+    <string name="action_export_csv">CSVエクスポート</string>
+    <string name="action_export_pdf">ブランデッドPDFエクスポート</string>
+    <string name="action_share_brief">概要共有（無料）</string>
+    <string name="action_generate_plan">音響パネル配置プラン生成</string>
+    <string name="action_upgrade_pro">EchoRoom Proにアップグレード</string>
+    <string name="action_restore_purchases">購入を復元</string>
+    <string name="action_google_signin">Googleでログイン</string>
+    <string name="action_sync_cloud">ワークスペース同期</string>
+    <string name="label_raytrace_title">2Dミラーイメージ・レイトレース</string>
+    <string name="label_modes_title">定常波モード</string>
+    <string name="label_first_reflections">初期反射音の壁面ヒット座標</string>
+    <string name="label_ai_planner">AIルーム写真音響プランナー</string>
+    <string name="label_unprocessed_mic">RAWマイク入力を優先 (UNPROCESSED)</string>
+    <string name="label_metric_units">メートル法 (メートル)</string>
+    <string name="label_dynamic_color">Material You ダイナミックカラー</string>
+    <string name="label_preview_pro">Proプレビューテスト (オフラインQA)</string>
+    <string name="label_room_profiles">スタジオ・ルームプロファイル</string>
+    <string name="label_empty_impulse">最初の音響インパルスを待機中</string>
+</resources>
