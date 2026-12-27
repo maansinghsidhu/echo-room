@@ -135,7 +135,11 @@ private fun AiPlannerCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("AI Room-Photo Acoustic Planner", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "AI Room-Photo Acoustic Planner",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
                 AssistChip(onClick = {}, label = { Text("gemini-2.5-flash", style = MonoTabularStyle) })
             }
             Text(

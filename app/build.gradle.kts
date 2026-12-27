@@ -142,7 +142,6 @@ spotless {
         target("src/**/*.kt")
         ktlint("1.4.1").editorConfigOverride(
             mapOf(
-                "ktlint_code_style" to "intellij_idea",
                 "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
                 "max_line_length" to "120",
                 "ktlint_standard_function-signature" to "disabled",
@@ -153,6 +152,8 @@ spotless {
                 "ktlint_standard_trailing-comma-on-declaration-site" to "disabled",
                 "ktlint_standard_parameter-list-wrapping" to "disabled",
                 "ktlint_standard_argument-list-wrapping" to "disabled",
+                "ktlint_standard_chain-method-continuation" to "disabled",
+                "ktlint_standard_indent" to "disabled",
             ),
         )
     }

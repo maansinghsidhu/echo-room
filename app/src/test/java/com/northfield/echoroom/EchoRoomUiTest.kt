@@ -3,12 +3,14 @@ package com.northfield.echoroom
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.core.app.ApplicationProvider
@@ -23,8 +25,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h915dp")
 class EchoRoomUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -94,7 +98,9 @@ class EchoRoomUiTest {
 
         // Enable Test Pro Preview in Studio tab & generate AI treatment plan
         composeRule.onNodeWithTag("nav_studio").performClick()
+        composeRule.onNodeWithTag("list_studio").performScrollToIndex(1)
         composeRule.onNodeWithTag("switch_test_pro_preview").performScrollTo().performClick()
+        composeRule.onNodeWithTag("switch_test_pro_preview").assertIsOn()
 
         composeRule.onNodeWithTag("nav_treatment").performClick()
         composeRule.waitUntil(timeoutMillis = 6_000) {

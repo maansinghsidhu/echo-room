@@ -203,14 +203,13 @@ class MainActivity : ComponentActivity() {
         val pdfFile =
             AcousticPdfReportWriter.generateReportPdf(
                 context = this,
-                input =
-                    AcousticReportInput(
-                        room = state.activeRoom,
-                        measurement = state.activeMeasurement,
-                        modes = state.roomModes,
-                        strikes = state.reflectionStrikes,
-                        plan = activePlan,
-                    ),
+                input = AcousticReportInput(
+                    room = state.activeRoom,
+                    measurement = state.activeMeasurement,
+                    modes = state.roomModes,
+                    strikes = state.reflectionStrikes,
+                    plan = activePlan,
+                ),
             )
         shareFile(pdfFile, "application/pdf", "Share Branded Acoustic Report PDF")
     }
