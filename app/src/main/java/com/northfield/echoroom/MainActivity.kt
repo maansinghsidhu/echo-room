@@ -31,6 +31,7 @@ import com.northfield.echoroom.domain.MicCalibrationParser
 import com.northfield.echoroom.ui.EchoRoomApp
 import com.northfield.echoroom.ui.EchoRoomTab
 import com.northfield.echoroom.ui.EchoRoomViewModel
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 class MainActivity : ComponentActivity() {
@@ -149,19 +150,34 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleCalibrationUri(uri: Uri) {
+        var exceeded = false
         val text =
             runCatching {
                 contentResolver.openInputStream(uri)?.use { stream ->
-                    val bytes = stream.readNBytes(MicCalibrationParser.MAX_FILE_BYTES + 1)
-                    if (bytes.size > MicCalibrationParser.MAX_FILE_BYTES) {
-                        viewModel.showBanner("Calibration file exceeds 2 MB limit.")
-                        return
+                    val maxBytes = MicCalibrationParser.MAX_FILE_BYTES
+                    val buffer = ByteArray(8192)
+                    val out = ByteArrayOutputStream()
+                    var total = 0
+                    var read = stream.read(buffer)
+                    while (read != -1 && !exceeded) {
+                        total += read
+                        if (total > maxBytes) {
+                            exceeded = true
+                        } else {
+                            out.write(buffer, 0, read)
+                            read = stream.read(buffer)
+                        }
                     }
-                    bytes.toString(Charsets.UTF_8)
+                    if (exceeded) null else out.toByteArray().toString(Charsets.UTF_8)
                 }
-            }.getOrNull() ?: return
-        val name = uri.lastPathSegment?.substringAfterLast('/') ?: "ExternalMic.cal"
-        viewModel.importMicCalibration(name, text)
+            }.getOrNull()
+        when {
+            exceeded -> viewModel.showBanner("Calibration file exceeds 2 MB limit.")
+            text != null -> {
+                val name = uri.lastPathSegment?.substringAfterLast('/') ?: "ExternalMic.cal"
+                viewModel.importMicCalibration(name, text)
+            }
+        }
     }
 
     @Suppress("DEPRECATION")
