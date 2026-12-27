@@ -153,20 +153,24 @@ object StudioAudioHardware {
         tracker.maxPeak = max(tracker.maxPeak, framePeak)
         onLevelUpdate(computeFrameDbfs(tracker.readBuf, read))
 
-        if (!tracker.triggered && framePeak >= 0.24f) {
-            tracker.triggered = true
-            tracker.writePos = copyNormalizedFrameReset(tracker.readBuf, read, tracker.ringBuffer)
-            return true
+        return when {
+            !tracker.triggered && framePeak >= 0.24f -> {
+                tracker.triggered = true
+                tracker.writePos = copyNormalizedFrameReset(tracker.readBuf, read, tracker.ringBuffer)
+                true
+            }
+            tracker.triggered -> {
+                tracker.postTriggerSamples += read
+                tracker.postTriggerSamples < tracker.postTriggerTarget &&
+                    tracker.writePos < tracker.ringBuffer.size
+            }
+            else -> {
+                if (tracker.writePos >= tracker.ringBuffer.size - tracker.frameSize) {
+                    tracker.writePos = 0
+                }
+                true
+            }
         }
-        if (tracker.triggered) {
-            tracker.postTriggerSamples += read
-            return tracker.postTriggerSamples < tracker.postTriggerTarget &&
-                tracker.writePos < tracker.ringBuffer.size
-        }
-        if (tracker.writePos >= tracker.ringBuffer.size - tracker.frameSize) {
-            tracker.writePos = 0
-        }
-        return true
     }
 
     @SuppressLint("MissingPermission")
