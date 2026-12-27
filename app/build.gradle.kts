@@ -154,6 +154,8 @@ spotless {
                 "ktlint_standard_argument-list-wrapping" to "disabled",
                 "ktlint_standard_chain-method-continuation" to "disabled",
                 "ktlint_standard_indent" to "disabled",
+                "ktlint_standard_class-signature" to "disabled",
+                "ij_kotlin_imports_layout" to "*",
             ),
         )
     }
