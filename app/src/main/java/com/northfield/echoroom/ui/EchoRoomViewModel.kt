@@ -75,6 +75,7 @@ private data class RuntimeTransientState(
     val captureStatusText: String = "",
     val liveDbfs: Float = -60f,
     val isGeneratingPlan: Boolean = false,
+    val previewProOverride: Boolean? = null,
     val statusBanner: String? = null,
 )
 
@@ -124,6 +125,17 @@ class EchoRoomViewModel(
             val activeMeasurement =
                 local.measurements.firstOrNull { it.roomId == activeRoom.id }
                     ?: local.measurements.firstOrNull()
+            val previewActive = runtime.previewProOverride ?: local.prefs.previewProEnabled
+            val resolvedEntitlement =
+                entitlement.copy(
+                    isPreviewPro = previewActive,
+                    activePlanLabel =
+                        when {
+                            entitlement.isPaidPro -> entitlement.activePlanLabel
+                            previewActive -> "EchoRoom Pro (Preview)"
+                            else -> entitlement.activePlanLabel
+                        },
+                )
             EchoRoomUiState(
                 activeRoom = activeRoom,
                 activeGeometry = activeGeom,
@@ -136,7 +148,7 @@ class EchoRoomViewModel(
                 modalGrade = grade,
                 treatmentPlans = local.plans,
                 preferences = local.prefs,
-                entitlement = entitlement,
+                entitlement = resolvedEntitlement,
                 cloudAccount = cloud,
                 supportsUnprocessedAudio = supportsUnprocessed,
                 isCapturing = runtime.isCapturing,
@@ -155,8 +167,6 @@ class EchoRoomViewModel(
         billingController.start()
         syncRepo.refreshSession()
         viewModelScope.launch {
-            val prefs = prefsRepo.getSnapshot()
-            billingController.setPreviewPro(prefs.previewProEnabled)
             seedDefaultRoomIfNeeded()
         }
     }
@@ -379,6 +389,7 @@ class EchoRoomViewModel(
     }
 
     fun setPreviewPro(enabled: Boolean) {
+        transientState.update { it.copy(previewProOverride = enabled) }
         billingController.setPreviewPro(enabled)
         viewModelScope.launch {
             prefsRepo.setPreviewProEnabled(enabled)
