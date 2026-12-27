@@ -42,6 +42,12 @@ android {
         )
     }
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false

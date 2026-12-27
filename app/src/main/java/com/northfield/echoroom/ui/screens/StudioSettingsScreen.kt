@@ -41,15 +41,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.northfield.echoroom.BuildConfig
+import com.northfield.echoroom.R
 import com.northfield.echoroom.billing.EntitlementState
 import com.northfield.echoroom.billing.ProPlanTier
 import com.northfield.echoroom.billing.ProProductUi
 import com.northfield.echoroom.domain.RoomPurpose
 import com.northfield.echoroom.ui.EchoRoomUiState
+import com.northfield.echoroom.ui.cadenceRes
 import com.northfield.echoroom.ui.theme.MonoTabularStyle
+import com.northfield.echoroom.ui.titleRes
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -147,7 +151,7 @@ private fun RoomProfilesCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Studio Room Profiles",
+                    text = stringResource(R.string.label_room_profiles),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                     maxLines = 2,
@@ -159,7 +163,7 @@ private fun RoomProfilesCard(
                 ) {
                     Icon(Icons.Outlined.Add, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("New Room")
+                    Text(stringResource(R.string.action_new_room))
                 }
             }
             FlowRow(
@@ -205,7 +209,7 @@ private fun ProMembershipCard(
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
-                        text = "Unlock Gemini 2.5 Flash room-photo plans, branded PDFs, multi-room matrix & sync.",
+                        text = stringResource(R.string.pro_card_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
@@ -230,13 +234,19 @@ private fun ProMembershipCard(
                     onClick = onOpenPaywall,
                     modifier = Modifier.testTag("btn_open_pro_paywall"),
                 ) {
-                    Text(if (entitlement.isPaidPro) "Manage Pro Plans" else "Upgrade to EchoRoom Pro")
+                    Text(
+                        if (entitlement.isPaidPro) {
+                            stringResource(R.string.action_manage_pro)
+                        } else {
+                            stringResource(R.string.action_upgrade_pro)
+                        },
+                    )
                 }
                 OutlinedButton(
                     onClick = onRestorePurchases,
                     modifier = Modifier.testTag("btn_restore_purchases"),
                 ) {
-                    Text("Restore Purchases")
+                    Text(stringResource(R.string.action_restore_purchases))
                 }
             }
 
@@ -262,12 +272,12 @@ private fun TestProPreviewToggleRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Test Pro Preview (Offline QA)",
+                text = stringResource(R.string.label_preview_pro),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
-                text = "Evaluate Pro screens & workflows offline without Play billing.",
+                text = stringResource(R.string.preview_pro_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -295,15 +305,15 @@ private fun AudioAndAppearanceCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Audio DSP & Preferences", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.label_audio_preferences), style = MaterialTheme.typography.titleMedium)
 
             SettingSwitchRow(
-                title = "Prefer UNPROCESSED Raw Mic Source",
+                title = stringResource(R.string.label_unprocessed_mic),
                 subtitle =
                     if (state.supportsUnprocessedAudio) {
-                        "Hardware supports raw AGC-bypassed capture (<125 Hz accurate)."
+                        stringResource(R.string.unprocessed_supported_subtitle)
                     } else {
-                        "Device falls back to VOICE_RECOGNITION / MIC cleanly."
+                        stringResource(R.string.unprocessed_fallback_subtitle)
                     },
                 checked = state.preferences.preferUnprocessedAudio,
                 onCheckedChange = onSetUnprocessed,
@@ -311,16 +321,16 @@ private fun AudioAndAppearanceCard(
             )
 
             SettingSwitchRow(
-                title = "Metric Units (Meters)",
-                subtitle = "Display room geometry & wall strike offsets in meters.",
+                title = stringResource(R.string.label_metric_units),
+                subtitle = stringResource(R.string.metric_units_subtitle),
                 checked = state.preferences.useMetricUnits,
                 onCheckedChange = onSetMetricUnits,
                 tag = "switch_metric_units",
             )
 
             SettingSwitchRow(
-                title = "Material You Dynamic Color",
-                subtitle = "Use wallpaper palette instead of Nordic Birch & Felt Blueprint.",
+                title = stringResource(R.string.label_dynamic_color),
+                subtitle = stringResource(R.string.dynamic_color_subtitle),
                 checked = state.preferences.useDynamicColor,
                 onCheckedChange = onSetDynamicColor,
                 tag = "switch_dynamic_color",
@@ -333,12 +343,12 @@ private fun AudioAndAppearanceCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Cal File: ${curve.name} (${curve.points.size} pts)",
+                        text = stringResource(R.string.label_cal_file_pts, curve.name, curve.points.size),
                         style = MonoTabularStyle,
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = onClearMicCalibration) {
-                        Text("Clear")
+                        Text(stringResource(R.string.action_clear))
                     }
                 }
             }
@@ -371,7 +381,7 @@ private fun CloudSyncCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "EchoRoom Cloud Sync (Optional)",
+                    text = stringResource(R.string.label_cloud_sync_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                     maxLines = 2,
@@ -380,7 +390,7 @@ private fun CloudSyncCard(
                 Icon(Icons.Outlined.CloudSync, contentDescription = null)
             }
             Text(
-                text = state.cloudAccount.statusMessage ?: "All acoustic data is saved locally offline first.",
+                text = state.cloudAccount.statusMessage ?: stringResource(R.string.cloud_offline_first),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -398,13 +408,8 @@ private fun CloudSyncCard(
     if (confirmDeleteCloud) {
         AlertDialog(
             onDismissRequest = { confirmDeleteCloud = false },
-            title = { Text("Delete Cloud Data?") },
-            text = {
-                Text(
-                    "Permanently delete your synced cloud rooms, RT60 sweeps, AI history, " +
-                        "and sign out? Local device data remains untouched.",
-                )
-            },
+            title = { Text(stringResource(R.string.dialog_delete_cloud_title)) },
+            text = { Text(stringResource(R.string.dialog_delete_cloud_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -412,11 +417,13 @@ private fun CloudSyncCard(
                         onDeleteCloudData()
                     },
                 ) {
-                    Text("Delete Cloud Data")
+                    Text(stringResource(R.string.action_delete_cloud))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDeleteCloud = false }) { Text("Cancel") }
+                TextButton(onClick = { confirmDeleteCloud = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             },
         )
     }
@@ -442,18 +449,18 @@ private fun CloudSyncActionsRow(
                 enabled = state.cloudAccount.isFirebaseConfigured,
                 modifier = Modifier.testTag("btn_google_signin"),
             ) {
-                Text("Sign In with Google")
+                Text(stringResource(R.string.action_google_signin))
             }
         } else {
             OutlinedButton(onClick = onSignOut) {
-                Text("Sign Out")
+                Text(stringResource(R.string.action_sign_out))
             }
             OutlinedButton(
                 onClick = onRequestDeleteCloud,
                 enabled = !state.cloudAccount.isSyncing,
                 modifier = Modifier.testTag("btn_delete_cloud_data"),
             ) {
-                Text("Delete Cloud Data & Sign Out")
+                Text(stringResource(R.string.action_delete_cloud_sign_out))
             }
         }
 
@@ -463,11 +470,17 @@ private fun CloudSyncActionsRow(
                 enabled = !state.cloudAccount.isSyncing,
                 modifier = Modifier.testTag("btn_cloud_sync"),
             ) {
-                Text(if (state.cloudAccount.isSyncing) "Syncing..." else "Sync Workspace")
+                Text(
+                    if (state.cloudAccount.isSyncing) {
+                        stringResource(R.string.label_syncing)
+                    } else {
+                        stringResource(R.string.action_sync_cloud)
+                    },
+                )
             }
         } else {
             OutlinedButton(onClick = onOpenPaywall) {
-                Text("Cloud Sync (Pro)")
+                Text(stringResource(R.string.action_cloud_sync_pro))
             }
         }
     }
@@ -514,7 +527,7 @@ private fun CreateRoomDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Create Studio Room") },
+        title = { Text(stringResource(R.string.dialog_create_room_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -523,25 +536,25 @@ private fun CreateRoomDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Room Name") },
+                    label = { Text(stringResource(R.string.field_room_name)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = lengthText,
                     onValueChange = { lengthText = it },
-                    label = { Text("Length (ft)") },
+                    label = { Text(stringResource(R.string.field_length_ft)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = widthText,
                     onValueChange = { widthText = it },
-                    label = { Text("Width (ft)") },
+                    label = { Text(stringResource(R.string.field_width_ft)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = heightText,
                     onValueChange = { heightText = it },
-                    label = { Text("Ceiling Height (ft)") },
+                    label = { Text(stringResource(R.string.field_height_ft)) },
                     singleLine = true,
                 )
             }
@@ -558,11 +571,11 @@ private fun CreateRoomDialog(
                     )
                 },
             ) {
-                Text("Create")
+                Text(stringResource(R.string.action_create))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -585,12 +598,9 @@ fun ProPaywallSheet(
                     .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("EchoRoom Pro Studio", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.paywall_title), style = MaterialTheme.typography.headlineMedium)
             Text(
-                text = "• Gemini 2.5 Flash room-photo acoustic treatment planner\n" +
-                    "• Client-ready branded PDF acoustic reports\n" +
-                    "• Multi-room before/after comparison & custom Sabine presets\n" +
-                    "• Multi-device EchoRoom Cloud workspace sync",
+                text = stringResource(R.string.paywall_features_list),
                 style = MaterialTheme.typography.bodyMedium,
             )
 
@@ -603,7 +613,7 @@ fun ProPaywallSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 TextButton(onClick = onRestorePurchases) {
-                    Text("Restore Purchases")
+                    Text(stringResource(R.string.action_restore_purchases))
                 }
                 if (BuildConfig.DEBUG || !BuildConfig.BILLING_ENABLED) {
                     TextButton(
@@ -612,7 +622,7 @@ fun ProPaywallSheet(
                             onDismiss()
                         },
                     ) {
-                        Text("Enable Test Preview")
+                        Text(stringResource(R.string.action_enable_test_preview))
                     }
                 }
             }
@@ -643,8 +653,8 @@ private fun PaywallTierRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(product.tier.title, style = MaterialTheme.typography.titleMedium)
-                Text(product.tier.cadenceLabel, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(product.tier.titleRes()), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(product.tier.cadenceRes()), style = MaterialTheme.typography.bodyMedium)
             }
             AssistChip(
                 onClick = onClick,

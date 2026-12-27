@@ -32,10 +32,12 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.echoroom.R
 import com.northfield.echoroom.billing.ProPlanTier
 import com.northfield.echoroom.domain.RoomPurpose
 import com.northfield.echoroom.domain.SpeakerListenerGeometry
@@ -251,7 +253,7 @@ private fun EchoRoomTopBar(
         title = {
             Column {
                 Text(
-                    text = "EchoRoom",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -280,13 +282,14 @@ private fun EchoRoomBottomBar(
 ) {
     NavigationBar {
         EchoRoomTab.entries.forEach { tab ->
+            val tabLabel = stringResource(tab.labelRes)
             NavigationBarItem(
                 selected = activeTab == tab,
                 onClick = { onSelect(tab) },
-                icon = { Icon(tab.icon, contentDescription = tab.label) },
+                icon = { Icon(tab.icon, contentDescription = tabLabel) },
                 label = {
                     Text(
-                        text = tab.label,
+                        text = tabLabel,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -313,7 +316,7 @@ private fun DualViewSwitcher(
                     modifier = Modifier.testTag("dual_${tab.name.lowercase()}"),
                 ) {
                     Text(
-                        text = tab.label,
+                        text = stringResource(tab.labelRes),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

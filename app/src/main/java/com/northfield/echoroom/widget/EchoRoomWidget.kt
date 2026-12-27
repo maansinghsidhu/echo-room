@@ -26,6 +26,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.northfield.echoroom.MainActivity
+import com.northfield.echoroom.R
 import com.northfield.echoroom.data.local.EchoRoomDatabase
 import com.northfield.echoroom.domain.OctaveBand
 import java.util.Locale
@@ -39,7 +40,7 @@ class EchoRoomWidget : GlanceAppWidget() {
     ) {
         val db = EchoRoomDatabase.getInstance(context)
         val latest = db.measurementDao().observeRecent().first().firstOrNull()
-        val roomName = latest?.roomName ?: "Studio A — Control Room"
+        val roomName = latest?.roomName ?: context.getString(R.string.widget_default_room)
         val rt60 =
             latest?.toDomain(Json { ignoreUnknownKeys = true })
                 ?.bandMetrics
@@ -48,10 +49,20 @@ class EchoRoomWidget : GlanceAppWidget() {
                 ?: latest?.averageRt60Seconds
                 ?: 0.36f
         val grade = latest?.modalGrade ?: "A"
+        val header = context.getString(R.string.widget_header)
+        val rt60Label = context.getString(R.string.widget_rt60_label)
+        val gradeLabel = context.getString(R.string.widget_grade_label)
 
         provideContent {
             GlanceTheme {
-                EchoRoomWidgetContent(roomName = roomName, rt60 = rt60, grade = grade)
+                EchoRoomWidgetContent(
+                    roomName = roomName,
+                    rt60 = rt60,
+                    grade = grade,
+                    header = header,
+                    rt60Label = rt60Label,
+                    gradeLabel = gradeLabel,
+                )
             }
         }
     }
@@ -62,6 +73,9 @@ private fun EchoRoomWidgetContent(
     roomName: String,
     rt60: Float,
     grade: String,
+    header: String,
+    rt60Label: String,
+    gradeLabel: String,
 ) {
     Column(
         modifier =
@@ -73,7 +87,7 @@ private fun EchoRoomWidgetContent(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "ECHOROOM STUDIO",
+            text = header,
             style =
                 TextStyle(
                     color = ColorProvider(Color(0xFFB94422)),
@@ -99,7 +113,7 @@ private fun EchoRoomWidgetContent(
         ) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
-                    text = "500 Hz RT60",
+                    text = rt60Label,
                     style = TextStyle(color = ColorProvider(Color(0xFF464C46)), fontSize = 11.sp),
                 )
                 Text(
@@ -114,7 +128,7 @@ private fun EchoRoomWidgetContent(
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "Modal Grade",
+                    text = gradeLabel,
                     style = TextStyle(color = ColorProvider(Color(0xFF464C46)), fontSize = 11.sp),
                 )
                 Text(

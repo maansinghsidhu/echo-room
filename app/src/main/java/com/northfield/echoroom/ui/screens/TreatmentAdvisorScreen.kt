@@ -36,12 +36,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.echoroom.R
 import com.northfield.echoroom.domain.TreatmentPlacement
 import com.northfield.echoroom.domain.TreatmentPlan
 import com.northfield.echoroom.ui.EchoRoomUiState
 import com.northfield.echoroom.ui.theme.MonoTabularStyle
 import java.util.Locale
+
+private const val AI_MODEL_BADGE = "gemini-2.5-flash"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -93,10 +97,12 @@ fun TreatmentAdvisorScreen(
                         modifier = Modifier.padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("No Acoustic Treatment Blueprint Yet", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            text = "Attach optional wall/corner photos and run the Gemini 2.5 Flash Acoustic " +
-                                "Planner to get exact inch coordinates for bass traps and first-reflection panels.",
+                            text = stringResource(R.string.treatment_empty_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.treatment_empty_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -136,15 +142,14 @@ private fun AiPlannerCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "AI Room-Photo Acoustic Planner",
+                    text = stringResource(R.string.label_ai_planner),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
-                AssistChip(onClick = {}, label = { Text("gemini-2.5-flash", style = MonoTabularStyle) })
+                AssistChip(onClick = {}, label = { Text(AI_MODEL_BADGE, style = MonoTabularStyle) })
             }
             Text(
-                text = "Combines wall/corner photos with your 63 Hz–8 kHz RT60 data and mirror-image " +
-                    "coordinates to output DIY mineral-wool & commercial panel placements.",
+                text = stringResource(R.string.ai_planner_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -154,7 +159,7 @@ private fun AiPlannerCard(
                     selectedPhotos.forEach { bmp ->
                         Image(
                             bitmap = bmp.asImageBitmap(),
-                            contentDescription = "Selected room photo",
+                            contentDescription = stringResource(R.string.cd_selected_room_photo),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.size(64.dp),
                         )
@@ -172,7 +177,13 @@ private fun AiPlannerCard(
                 ) {
                     Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(if (selectedPhotos.isEmpty()) "Add Room Photos" else "Photos (${selectedPhotos.size})")
+                    Text(
+                        if (selectedPhotos.isEmpty()) {
+                            stringResource(R.string.action_add_room_photos)
+                        } else {
+                            stringResource(R.string.label_photos_count, selectedPhotos.size)
+                        },
+                    )
                 }
 
                 if (state.entitlement.isProActive) {
@@ -184,11 +195,11 @@ private fun AiPlannerCard(
                         if (state.isGeneratingPlan) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(8.dp))
-                            Text("Analyzing Room...")
+                            Text(stringResource(R.string.label_analyzing_room))
                         } else {
                             Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
-                            Text("Generate Panel Plan")
+                            Text(stringResource(R.string.action_generate_plan))
                         }
                     }
                 } else {
@@ -196,7 +207,7 @@ private fun AiPlannerCard(
                         onClick = onOpenPaywall,
                         modifier = Modifier.testTag("btn_unlock_ai_pro"),
                     ) {
-                        Text("Unlock AI Planner (Pro)")
+                        Text(stringResource(R.string.action_unlock_ai_pro))
                     }
                 }
             }
@@ -219,7 +230,7 @@ private fun ReportsExportCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Studio Reports & Deliverables", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.label_reports_deliverables), style = MaterialTheme.typography.titleMedium)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -230,7 +241,7 @@ private fun ReportsExportCard(
                 ) {
                     Icon(Icons.Outlined.Share, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Share Mode Brief (Free)")
+                    Text(stringResource(R.string.action_share_brief))
                 }
 
                 if (isPro) {
@@ -240,13 +251,13 @@ private fun ReportsExportCard(
                     ) {
                         Icon(Icons.Outlined.PictureAsPdf, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Export Branded PDF")
+                        Text(stringResource(R.string.action_export_pdf))
                     }
                 } else {
                     OutlinedButton(onClick = onOpenPaywall) {
                         Icon(Icons.Outlined.PictureAsPdf, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Branded PDF Report (Pro)")
+                        Text(stringResource(R.string.action_pdf_pro))
                     }
                 }
             }
@@ -308,15 +319,20 @@ private fun TreatmentPlacementCard(placement: TreatmentPlacement) {
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = "Position: ${placement.coordinatesText} (${placement.dimensionsText})",
+                text =
+                    stringResource(
+                        R.string.label_placement_position,
+                        placement.coordinatesText,
+                        placement.dimensionsText,
+                    ),
                 style = MonoTabularStyle,
             )
             Text(
-                text = "DIY: ${placement.diyOption}",
+                text = stringResource(R.string.label_placement_diy, placement.diyOption),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                text = "Commercial: ${placement.commercialOption}",
+                text = stringResource(R.string.label_placement_commercial, placement.commercialOption),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
