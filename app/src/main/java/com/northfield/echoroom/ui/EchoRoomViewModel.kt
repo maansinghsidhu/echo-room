@@ -85,8 +85,8 @@ class EchoRoomViewModel(
     private val billingController: BillingController,
     private val syncRepo: FirebaseAcousticSyncRepository,
     private val aiService: FirebaseTreatmentAiService,
-    private val json: Json = Json { ignoreUnknownKeys = true },
 ) : ViewModel() {
+    private val json: Json = Json { ignoreUnknownKeys = true }
     private val transientState = MutableStateFlow(RuntimeTransientState())
     private val supportsUnprocessed = StudioAudioHardware.supportsUnprocessedAudio(appContext)
 
@@ -286,12 +286,10 @@ class EchoRoomViewModel(
         heightFt: Float? = null,
         purpose: RoomPurpose? = null,
         alpha: Float? = null,
-        name: String? = null,
     ) {
         val current = uiState.value
         val updated =
             current.activeRoom.copy(
-                name = name ?: current.activeRoom.name,
                 lengthFt = (lengthFt ?: current.activeRoom.lengthFt).coerceIn(6f, 60f),
                 widthFt = (widthFt ?: current.activeRoom.widthFt).coerceIn(6f, 60f),
                 heightFt = (heightFt ?: current.activeRoom.heightFt).coerceIn(6.5f, 24f),

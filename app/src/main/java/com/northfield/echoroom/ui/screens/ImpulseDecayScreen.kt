@@ -216,38 +216,54 @@ private fun CaptureStudioHeroCard(
                 }
             }
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = onCaptureClap,
-                    enabled = !state.isCapturing,
-                    modifier = Modifier.testTag("btn_capture_clap"),
-                ) {
-                    Icon(Icons.Outlined.Mic, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Capture Clap RT60")
-                }
+            CaptureActionButtonsRow(
+                isCapturing = state.isCapturing,
+                onCaptureClap = onCaptureClap,
+                onCaptureSweep = onCaptureSweep,
+                onRunDemoImpulse = onRunDemoImpulse,
+            )
+        }
+    }
+}
 
-                OutlinedButton(
-                    onClick = onCaptureSweep,
-                    enabled = !state.isCapturing,
-                    modifier = Modifier.testTag("btn_capture_sweep"),
-                ) {
-                    Icon(Icons.Outlined.GraphicEq, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Log-Sine Sweep")
-                }
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CaptureActionButtonsRow(
+    isCapturing: Boolean,
+    onCaptureClap: () -> Unit,
+    onCaptureSweep: () -> Unit,
+    onRunDemoImpulse: () -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            onClick = onCaptureClap,
+            enabled = !isCapturing,
+            modifier = Modifier.testTag("btn_capture_clap"),
+        ) {
+            Icon(Icons.Outlined.Mic, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("Capture Clap RT60")
+        }
 
-                OutlinedButton(
-                    onClick = onRunDemoImpulse,
-                    enabled = !state.isCapturing,
-                    modifier = Modifier.testTag("btn_demo_impulse"),
-                ) {
-                    Text("Studio Reference Impulse")
-                }
-            }
+        OutlinedButton(
+            onClick = onCaptureSweep,
+            enabled = !isCapturing,
+            modifier = Modifier.testTag("btn_capture_sweep"),
+        ) {
+            Icon(Icons.Outlined.GraphicEq, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("Log-Sine Sweep")
+        }
+
+        OutlinedButton(
+            onClick = onRunDemoImpulse,
+            enabled = !isCapturing,
+            modifier = Modifier.testTag("btn_demo_impulse"),
+        ) {
+            Text("Studio Reference Impulse")
         }
     }
 }
@@ -441,7 +457,9 @@ private fun MeasurementHistoryRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "$dateLabel • Avg ${fmt2(measurement.averageRt60Seconds)}s • Grade ${measurement.modalGrade}",
+                    text =
+                        "$dateLabel • Avg ${fmt2(measurement.averageRt60Seconds)}s • " +
+                            "Grade ${measurement.modalGrade}",
                     style = MonoTabularStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

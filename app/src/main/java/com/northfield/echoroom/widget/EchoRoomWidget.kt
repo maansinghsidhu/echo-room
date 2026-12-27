@@ -51,72 +51,81 @@ class EchoRoomWidget : GlanceAppWidget() {
 
         provideContent {
             GlanceTheme {
-                Column(
-                    modifier =
-                        GlanceModifier
-                            .fillMaxSize()
-                            .background(ColorProvider(Color(0xFFF4F2ED)))
-                            .clickable(actionStartActivity<MainActivity>())
-                            .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "ECHOROOM STUDIO",
-                        style =
-                            TextStyle(
-                                color = ColorProvider(Color(0xFFB94422)),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                            ),
-                    )
-                    Spacer(modifier = GlanceModifier.height(4.dp))
-                    Text(
-                        text = roomName,
-                        maxLines = 1,
-                        style =
-                            TextStyle(
-                                color = ColorProvider(Color(0xFF191C19)),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                            ),
-                    )
-                    Spacer(modifier = GlanceModifier.height(8.dp))
-                    Row(
-                        modifier = GlanceModifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = GlanceModifier.defaultWeight()) {
-                            Text(
-                                text = "500 Hz RT60",
-                                style = TextStyle(color = ColorProvider(Color(0xFF464C46)), fontSize = 11.sp),
-                            )
-                            Text(
-                                text = String.format(Locale.US, "%.2fs", rt60),
-                                style =
-                                    TextStyle(
-                                        color = ColorProvider(Color(0xFF3A6B5C)),
-                                        fontSize = 20.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    ),
-                            )
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = "Modal Grade",
-                                style = TextStyle(color = ColorProvider(Color(0xFF464C46)), fontSize = 11.sp),
-                            )
-                            Text(
-                                text = grade,
-                                style =
-                                    TextStyle(
-                                        color = ColorProvider(Color(0xFF191C19)),
-                                        fontSize = 20.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    ),
-                            )
-                        }
-                    }
-                }
+                EchoRoomWidgetContent(roomName = roomName, rt60 = rt60, grade = grade)
+            }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun EchoRoomWidgetContent(
+    roomName: String,
+    rt60: Float,
+    grade: String,
+) {
+    Column(
+        modifier =
+            GlanceModifier
+                .fillMaxSize()
+                .background(ColorProvider(Color(0xFFF4F2ED)))
+                .clickable(actionStartActivity<MainActivity>())
+                .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "ECHOROOM STUDIO",
+            style =
+                TextStyle(
+                    color = ColorProvider(Color(0xFFB94422)),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+        )
+        Spacer(modifier = GlanceModifier.height(4.dp))
+        Text(
+            text = roomName,
+            maxLines = 1,
+            style =
+                TextStyle(
+                    color = ColorProvider(Color(0xFF191C19)),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+        )
+        Spacer(modifier = GlanceModifier.height(8.dp))
+        Row(
+            modifier = GlanceModifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = GlanceModifier.defaultWeight()) {
+                Text(
+                    text = "500 Hz RT60",
+                    style = TextStyle(color = ColorProvider(Color(0xFF464C46)), fontSize = 11.sp),
+                )
+                Text(
+                    text = String.format(Locale.US, "%.2fs", rt60),
+                    style =
+                        TextStyle(
+                            color = ColorProvider(Color(0xFF3A6B5C)),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = "Modal Grade",
+                    style = TextStyle(color = ColorProvider(Color(0xFF464C46)), fontSize = 11.sp),
+                )
+                Text(
+                    text = grade,
+                    style =
+                        TextStyle(
+                            color = ColorProvider(Color(0xFF191C19)),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                )
             }
         }
     }

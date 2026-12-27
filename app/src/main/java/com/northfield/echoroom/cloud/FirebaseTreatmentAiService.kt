@@ -16,7 +16,6 @@ import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 @Serializable
@@ -80,13 +79,17 @@ class FirebaseTreatmentAiService(
                 "\"${it.band.centerHz}Hz\": ${fmt2(it.rt60Seconds)}"
             } ?: "\"500Hz_sabine_est\": ${fmt2(0.45f)}"
         val strikeSummary =
-            strikes.filter { it.isDangerousEarlyReflection }.take(4).joinToString("; ") {
-                "${it.sourceLabel} ${it.wallLabel} at (${fmt1(it.strikeXFt)}ft, ${fmt1(it.strikeYFt)}ft) +${fmt1(it.delayMs)}ms"
+            strikes.filter { it.isDangerousEarlyReflection }.take(4).joinToString("; ") { s ->
+                val coords = "(${fmt1(s.strikeXFt)}ft, ${fmt1(s.strikeYFt)}ft)"
+                "${s.sourceLabel} ${s.wallLabel} at $coords +${fmt1(s.delayMs)}ms"
             }
+        val dimJson =
+            "{\"length\": ${fmt1(room.lengthFt)}, \"width\": ${fmt1(room.widthFt)}, " +
+                "\"height\": ${fmt1(room.heightFt)}}"
         return """
             {
               "roomName": "${room.name}",
-              "dimensionsFt": {"length": ${fmt1(room.lengthFt)}, "width": ${fmt1(room.widthFt)}, "height": ${fmt1(room.heightFt)}},
+              "dimensionsFt": $dimJson,
               "purpose": "${room.purpose.displayName}",
               "targetRt60Range": [${fmt2(room.purpose.targetMinRt60)}, ${fmt2(room.purpose.targetMaxRt60)}],
               "octaveRt60Seconds": {$bandSummary},
@@ -100,9 +103,9 @@ class FirebaseTreatmentAiService(
         room: RoomDimensions,
         inputJson: String,
     ): TreatmentPlan? {
-        val jsonSlice = extractJsonBlock(rawText) ?: return null
-        val decoded = runCatching { json.decodeFromString<AiTreatmentResponse>(jsonSlice) }.getOrNull() ?: return null
-        if (decoded.placements.isEmpty()) return null
+        val jsonSlice = extractJsonBlock(rawText)
+        val decoded = jsonSlice?.let { runCatching { json.decodeFromString<AiTreatmentResponse>(it) }.getOrNull() }
+        if (decoded == null || decoded.placements.isEmpty()) return null
 
         val placements =
             decoded.placements.mapIndexed { idx, item ->
@@ -165,7 +168,8 @@ class FirebaseTreatmentAiService(
                     priority = 2,
                     title = "Side First-Reflection Broadband Panels",
                     wallOrCorner = "Left & Right Side Walls",
-                    coordinatesText = "Left @ $leftInches in from front wall; Right @ $rightInches in, ear height 46 in",
+                    coordinatesText =
+                        "Left @ $leftInches in from front wall; Right @ $rightInches in, ear 46 in",
                     dimensionsText = "24 × 48 × 4 in (2 in air gap)",
                     targetBands = "250 Hz – 4 kHz",
                     diyOption = "4-inch Owens Corning 703 wrapped in Guilford of Maine fabric",
@@ -221,7 +225,8 @@ class FirebaseTreatmentAiService(
         photoCount: Int,
     ): String =
         """
-        You are an acoustic studio engineer. Analyze the attached $photoCount room photos (if any) and the measured acoustic JSON below.
+        You are an acoustic studio engineer. Analyze the attached $photoCount room photos
+        and the measured acoustic JSON below.
         Return ONLY valid JSON matching this schema:
         {
           "summary": "2-sentence overview",

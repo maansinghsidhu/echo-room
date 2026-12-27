@@ -208,47 +208,63 @@ private fun RoomDimensionControlsCard(
                 onChange = { onGeometryChange(geometry.copy(listenerYNorm = it)) },
             )
 
-            Text(
-                text = "Room Purpose",
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(top = 4.dp),
+            RoomPurposeAndSabineControls(
+                room = room,
+                isPro = isPro,
+                onUpdateRoom = onUpdateRoom,
+                onOpenPaywall = onOpenPaywall,
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                RoomPurpose.entries.forEach { purpose ->
-                    FilterChip(
-                        selected = room.purpose == purpose,
-                        onClick = { onUpdateRoom(null, null, null, purpose, null) },
-                        label = { Text(purpose.displayName) },
-                    )
-                }
-            }
+        }
+    }
+}
 
-            if (isPro) {
-                Text(
-                    text = "Custom Sabine Absorption Presets (α = ${fmt2(room.sabineAbsorptionAlpha)})",
-                    style = MaterialTheme.typography.labelLarge,
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RoomPurposeAndSabineControls(
+    room: RoomDimensions,
+    isPro: Boolean,
+    onUpdateRoom: (Float?, Float?, Float?, RoomPurpose?, Float?) -> Unit,
+    onOpenPaywall: () -> Unit,
+) {
+    Text(
+        text = "Room Purpose",
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        RoomPurpose.entries.forEach { purpose ->
+            FilterChip(
+                selected = room.purpose == purpose,
+                onClick = { onUpdateRoom(null, null, null, purpose, null) },
+                label = { Text(purpose.displayName) },
+            )
+        }
+    }
+
+    if (isPro) {
+        Text(
+            text = "Custom Sabine Absorption Presets (α = ${fmt2(room.sabineAbsorptionAlpha)})",
+            style = MaterialTheme.typography.labelLarge,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                "Drywall (0.12)" to 0.12f,
+                "Studio Treated (0.28)" to 0.28f,
+                "Vocal Booth (0.52)" to 0.52f,
+            ).forEach { (label, alpha) ->
+                FilterChip(
+                    selected = kotlin.math.abs(room.sabineAbsorptionAlpha - alpha) < 0.03f,
+                    onClick = { onUpdateRoom(null, null, null, null, alpha) },
+                    label = { Text(label) },
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(
-                        "Drywall (0.12)" to 0.12f,
-                        "Studio Treated (0.28)" to 0.28f,
-                        "Vocal Booth (0.52)" to 0.52f,
-                    ).forEach { (label, alpha) ->
-                        FilterChip(
-                            selected = kotlin.math.abs(room.sabineAbsorptionAlpha - alpha) < 0.03f,
-                            onClick = { onUpdateRoom(null, null, null, null, alpha) },
-                            label = { Text(label) },
-                        )
-                    }
-                }
-            } else {
-                TextButton(onClick = onOpenPaywall) {
-                    Text("Unlock Custom Sabine Absorption Presets with Pro")
-                }
             }
+        }
+    } else {
+        TextButton(onClick = onOpenPaywall) {
+            Text("Unlock Custom Sabine Absorption Presets with Pro")
         }
     }
 }

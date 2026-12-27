@@ -137,75 +137,8 @@ class FirebaseAcousticSyncRepository(
                 val db = FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)
                 val now = System.currentTimeMillis()
                 val userRoot = db.collection("users").document(uid)
-
-                rooms.forEach { (room, geom) ->
-                    userRoot.collection("records").document("rooms")
-                        .collection("items").document(room.id)
-                        .set(
-                            mapOf(
-                                "id" to room.id,
-                                "name" to room.name,
-                                "roomJson" to json.encodeToString(room),
-                                "geometryJson" to json.encodeToString(geom),
-                                "updatedAt" to now,
-                            ),
-                            SetOptions.merge(),
-                        ).await()
-                }
-
-                measurements.take(20).forEach { m ->
-                    userRoot.collection("records").document("rt60_sweeps")
-                        .collection("items").document(m.id)
-                        .set(
-                            mapOf(
-                                "id" to m.id,
-                                "roomId" to m.roomId,
-                                "averageRt60" to m.averageRt60Seconds,
-                                "modalGrade" to m.modalGrade,
-                                "payloadJson" to json.encodeToString(m),
-                                "updatedAt" to m.timestampEpochMs,
-                            ),
-                            SetOptions.merge(),
-                        ).await()
-                }
-
-                plans.take(10).forEach { plan ->
-                    userRoot.collection("records").document("treatment_plans")
-                        .collection("items").document(plan.id)
-                        .set(
-                            mapOf(
-                                "id" to plan.id,
-                                "roomId" to plan.roomId,
-                                "providerLabel" to plan.providerLabel,
-                                "payloadJson" to json.encodeToString(plan),
-                                "updatedAt" to plan.createdAtEpochMs,
-                            ),
-                            SetOptions.merge(),
-                        ).await()
-
-                    userRoot.collection("ai_history").document(plan.id)
-                        .set(
-                            mapOf(
-                                "id" to plan.id,
-                                "roomName" to plan.roomName,
-                                "summary" to plan.summary,
-                                "createdAt" to plan.createdAtEpochMs,
-                            ),
-                            SetOptions.merge(),
-                        ).await()
-                }
-
-                userRoot.collection("preferences").document("studio")
-                    .set(
-                        mapOf(
-                            "activeRoomId" to preferences.activeRoomId,
-                            "preferUnprocessedAudio" to preferences.preferUnprocessedAudio,
-                            "useMetricUnits" to preferences.useMetricUnits,
-                            "useDynamicColor" to preferences.useDynamicColor,
-                            "updatedAt" to now,
-                        ),
-                        SetOptions.merge(),
-                    ).await()
+                uploadRoomsAndSweeps(userRoot, rooms, measurements, now)
+                uploadPlansAndPrefs(userRoot, plans, preferences, now)
 
                 _accountState.value =
                     _accountState.value.copy(
@@ -222,12 +155,94 @@ class FirebaseAcousticSyncRepository(
             }
         }
 
+    private suspend fun uploadRoomsAndSweeps(
+        userRoot: com.google.firebase.firestore.DocumentReference,
+        rooms: List<Pair<RoomDimensions, SpeakerListenerGeometry>>,
+        measurements: List<ImpulseMeasurement>,
+        now: Long,
+    ) {
+        rooms.forEach { (room, geom) ->
+            userRoot.collection("records").document("rooms")
+                .collection("items").document(room.id)
+                .set(
+                    mapOf(
+                        "id" to room.id,
+                        "name" to room.name,
+                        "roomJson" to json.encodeToString(room),
+                        "geometryJson" to json.encodeToString(geom),
+                        "updatedAt" to now,
+                    ),
+                    SetOptions.merge(),
+                ).await()
+        }
+        measurements.take(20).forEach { m ->
+            userRoot.collection("records").document("rt60_sweeps")
+                .collection("items").document(m.id)
+                .set(
+                    mapOf(
+                        "id" to m.id,
+                        "roomId" to m.roomId,
+                        "averageRt60" to m.averageRt60Seconds,
+                        "modalGrade" to m.modalGrade,
+                        "payloadJson" to json.encodeToString(m),
+                        "updatedAt" to m.timestampEpochMs,
+                    ),
+                    SetOptions.merge(),
+                ).await()
+        }
+    }
+
+    private suspend fun uploadPlansAndPrefs(
+        userRoot: com.google.firebase.firestore.DocumentReference,
+        plans: List<TreatmentPlan>,
+        preferences: StudioPreferences,
+        now: Long,
+    ) {
+        plans.take(10).forEach { plan ->
+            userRoot.collection("records").document("treatment_plans")
+                .collection("items").document(plan.id)
+                .set(
+                    mapOf(
+                        "id" to plan.id,
+                        "roomId" to plan.roomId,
+                        "providerLabel" to plan.providerLabel,
+                        "payloadJson" to json.encodeToString(plan),
+                        "updatedAt" to plan.createdAtEpochMs,
+                    ),
+                    SetOptions.merge(),
+                ).await()
+
+            userRoot.collection("ai_history").document(plan.id)
+                .set(
+                    mapOf(
+                        "id" to plan.id,
+                        "roomName" to plan.roomName,
+                        "summary" to plan.summary,
+                        "createdAt" to plan.createdAtEpochMs,
+                    ),
+                    SetOptions.merge(),
+                ).await()
+        }
+
+        userRoot.collection("preferences").document("studio")
+            .set(
+                mapOf(
+                    "activeRoomId" to preferences.activeRoomId,
+                    "preferUnprocessedAudio" to preferences.preferUnprocessedAudio,
+                    "useMetricUnits" to preferences.useMetricUnits,
+                    "useDynamicColor" to preferences.useDynamicColor,
+                    "updatedAt" to now,
+                ),
+                SetOptions.merge(),
+            ).await()
+    }
+
     private fun getTenantAuth(): FirebaseAuth? =
         runCatching {
             FirebaseAuth.getInstance().apply {
                 val tenant = BuildConfig.FIREBASE_TENANT_ID
                 if (tenant.isNotBlank()) {
-                    tenantId = tenant
+                    setTenantId(tenant)
                 }
             }
         }.getOrNull()

@@ -10,7 +10,6 @@ import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 object AcousticDspEngine {
     const val SAMPLE_RATE = 48000
@@ -249,25 +248,29 @@ object AcousticDspEngine {
         curve: MicCalibrationCurve,
         freqHz: Float,
     ): Float {
-        if (curve.points.isEmpty()) return 0f
         val sorted = curve.points.sortedBy { it.frequencyHz }
-        if (freqHz <= sorted.first().frequencyHz) return sorted.first().offsetDb
-        if (freqHz >= sorted.last().frequencyHz) return sorted.last().offsetDb
-
-        for (i in 0 until sorted.lastIndex) {
-            val a = sorted[i]
-            val b = sorted[i + 1]
-            if (freqHz in a.frequencyHz..b.frequencyHz) {
-                val span = (b.frequencyHz - a.frequencyHz).coerceAtLeast(1e-4f)
-                val t = (freqHz - a.frequencyHz) / span
-                return a.offsetDb + t * (b.offsetDb - a.offsetDb)
+        return when {
+            sorted.isEmpty() -> 0f
+            freqHz <= sorted.first().frequencyHz -> sorted.first().offsetDb
+            freqHz >= sorted.last().frequencyHz -> sorted.last().offsetDb
+            else -> {
+                var result = 0f
+                for (i in 0 until sorted.lastIndex) {
+                    val a = sorted[i]
+                    val b = sorted[i + 1]
+                    if (freqHz in a.frequencyHz..b.frequencyHz) {
+                        val span = (b.frequencyHz - a.frequencyHz).coerceAtLeast(1e-4f)
+                        val t = (freqHz - a.frequencyHz) / span
+                        result = a.offsetDb + t * (b.offsetDb - a.offsetDb)
+                        break
+                    }
+                }
+                result
             }
         }
-        return 0f
     }
 
     private fun alignToImpulsePeak(samples: FloatArray): FloatArray {
-        if (samples.isEmpty()) return samples
         var maxIdx = 0
         var maxVal = 0f
         for (i in samples.indices) {
@@ -277,12 +280,15 @@ object AcousticDspEngine {
                 maxIdx = i
             }
         }
-        if (maxVal < 1e-6f) return samples
-        val sliced = samples.copyOfRange(maxIdx, samples.size)
-        for (i in sliced.indices) {
-            sliced[i] = sliced[i] / maxVal
+        return if (samples.isEmpty() || maxVal < 1e-6f) {
+            samples
+        } else {
+            val sliced = samples.copyOfRange(maxIdx, samples.size)
+            for (i in sliced.indices) {
+                sliced[i] = sliced[i] / maxVal
+            }
+            sliced
         }
-        return sliced
     }
 
     private fun bandpassBiquad(
@@ -361,12 +367,20 @@ object AcousticDspEngine {
             sumXY += x * y
         }
         val denom = count * sumXX - sumX * sumX
-        if (kotlin.math.abs(denom) < 1e-9) return 0.40f
-        val slope = (count * sumXY - sumX * sumY) / denom
-        if (slope >= -1.0) return DECAY_MAX_RT60
-        val spanDb = kotlin.math.abs(upperDb - lowerDb)
-        val tSpan = spanDb / kotlin.math.abs(slope)
-        return (tSpan * multiplier).toFloat().coerceIn(DECAY_MIN_RT60, DECAY_MAX_RT60)
+        val result =
+            if (kotlin.math.abs(denom) < 1e-9) {
+                0.40f
+            } else {
+                val slope = (count * sumXY - sumX * sumY) / denom
+                if (slope >= -1.0) {
+                    DECAY_MAX_RT60
+                } else {
+                    val spanDb = kotlin.math.abs(upperDb - lowerDb)
+                    val tSpan = spanDb / kotlin.math.abs(slope)
+                    (tSpan * multiplier).toFloat().coerceIn(DECAY_MIN_RT60, DECAY_MAX_RT60)
+                }
+            }
+        return result
     }
 
     private fun downsampleCurve(

@@ -15,15 +15,24 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
 
+data class AcousticReportInput(
+    val room: RoomDimensions,
+    val measurement: ImpulseMeasurement?,
+    val modes: List<RoomMode>,
+    val strikes: List<ReflectionStrike>,
+    val plan: TreatmentPlan?,
+)
+
 object AcousticPdfReportWriter {
     fun generateReportPdf(
         context: Context,
-        room: RoomDimensions,
-        measurement: ImpulseMeasurement?,
-        modes: List<RoomMode>,
-        strikes: List<ReflectionStrike>,
-        plan: TreatmentPlan?,
+        input: AcousticReportInput,
     ): File {
+        val room = input.room
+        val measurement = input.measurement
+        val modes = input.modes
+        val strikes = input.strikes
+        val plan = input.plan
         val outDir = File(context.cacheDir, "echoroom_exports").apply { mkdirs() }
         val safeName = room.name.replace(Regex("[^A-Za-z0-9_-]"), "_").take(32)
         val file = File(outDir, "EchoRoom_Report_$safeName.pdf")
@@ -131,7 +140,11 @@ object AcousticPdfReportWriter {
         }
 
         y = chartBaseY + 34f
-        canvas.drawText("Band       RT60      EDT       T20       T30       SNR", 36f, y, heading.apply { textSize = 10f })
+        val tableHeading =
+            Paint(heading).apply {
+                textSize = 10f
+            }
+        canvas.drawText("Band       RT60      EDT       T20       T30       SNR", 36f, y, tableHeading)
         y += 14f
         measurement.bandMetrics.forEach { b ->
             val row =

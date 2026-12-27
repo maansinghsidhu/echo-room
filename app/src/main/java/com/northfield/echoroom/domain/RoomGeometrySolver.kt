@@ -4,6 +4,16 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sqrt
 
+private data class WallStrikeInput(
+    val sourceLabel: String,
+    val wallLabel: String,
+    val sx: Float,
+    val sy: Float,
+    val lx: Float,
+    val ly: Float,
+    val direct: Float,
+)
+
 object RoomGeometrySolver {
     private const val SPEED_OF_SOUND_FT_PER_SEC = 1125.33f
     private const val EARLY_REFLECTION_MIN_MS = 0.5f
@@ -31,66 +41,29 @@ object RoomGeometrySolver {
         val strikes = mutableListOf<ReflectionStrike>()
         for ((label, coords) in speakers) {
             val (sx, sy) = coords
-            val direct = hypot(lx - sx, ly - sy)
-
-            // Left wall (x = 0)
-            strikes +=
-                verticalWallStrike(
-                    label = label,
-                    wallLabel = "Left Wall",
-                    wallX = 0f,
+            val input =
+                WallStrikeInput(
+                    sourceLabel = label,
+                    wallLabel = "",
                     sx = sx,
                     sy = sy,
-                    mirrorX = -sx,
-                    mirrorY = sy,
                     lx = lx,
                     ly = ly,
-                    direct = direct,
+                    direct = hypot(lx - sx, ly - sy),
                 )
-
-            // Right wall (x = width)
+            strikes += verticalWallStrike(input.copy(wallLabel = "Left Wall"), wallX = 0f, mirrorX = -sx)
             strikes +=
                 verticalWallStrike(
-                    label = label,
-                    wallLabel = "Right Wall",
+                    input.copy(wallLabel = "Right Wall"),
                     wallX = room.widthFt,
-                    sx = sx,
-                    sy = sy,
                     mirrorX = 2f * room.widthFt - sx,
-                    mirrorY = sy,
-                    lx = lx,
-                    ly = ly,
-                    direct = direct,
                 )
-
-            // Front wall (y = 0)
+            strikes += horizontalWallStrike(input.copy(wallLabel = "Front Wall"), wallY = 0f, mirrorY = -sy)
             strikes +=
                 horizontalWallStrike(
-                    label = label,
-                    wallLabel = "Front Wall",
-                    wallY = 0f,
-                    sx = sx,
-                    sy = sy,
-                    mirrorX = sx,
-                    mirrorY = -sy,
-                    lx = lx,
-                    ly = ly,
-                    direct = direct,
-                )
-
-            // Rear wall (y = length)
-            strikes +=
-                horizontalWallStrike(
-                    label = label,
-                    wallLabel = "Rear Wall",
+                    input.copy(wallLabel = "Rear Wall"),
                     wallY = room.lengthFt,
-                    sx = sx,
-                    sy = sy,
-                    mirrorX = sx,
                     mirrorY = 2f * room.lengthFt - sy,
-                    lx = lx,
-                    ly = ly,
-                    direct = direct,
                 )
         }
         return strikes
@@ -103,36 +76,14 @@ object RoomGeometrySolver {
         val len = room.lengthFt.coerceAtLeast(3f)
         val wid = room.widthFt.coerceAtLeast(3f)
         val hgt = room.heightFt.coerceAtLeast(3f)
-        val rawModes = mutableListOf<RoomMode>()
-
-        for (p in 0..4) {
-            for (q in 0..4) {
-                for (r in 0..4) {
-                    val nonZero = (if (p > 0) 1 else 0) + (if (q > 0) 1 else 0) + (if (r > 0) 1 else 0)
-                    if (nonZero !in 1..2) continue
-                    val freq =
-                        (SPEED_OF_SOUND_FT_PER_SEC / 2f) *
-                            sqrt(
-                                (p / len) * (p / len) +
-                                    (q / wid) * (q / wid) +
-                                    (r / hgt) * (r / hgt),
-                            )
-                    if (freq <= maxFreqHz) {
-                        val type = if (nonZero == 1) ModeType.AXIAL else ModeType.TANGENTIAL
-                        rawModes +=
-                            RoomMode(
-                                orderLabel = "($p,$q,$r)",
-                                p = p,
-                                q = q,
-                                r = r,
-                                frequencyHz = freq,
-                                modeType = type,
-                                isClusteredWarning = false,
-                            )
+        val rawModes =
+            (0..4).flatMap { p ->
+                (0..4).flatMap { q ->
+                    (0..4).mapNotNull { r ->
+                        buildRoomModeOrNull(p, q, r, len, wid, hgt, maxFreqHz)
                     }
                 }
             }
-        }
 
         val sorted = rawModes.sortedBy { it.frequencyHz }
         return sorted.mapIndexed { idx, mode ->
@@ -154,31 +105,52 @@ object RoomGeometrySolver {
         }
     }
 
+    private fun buildRoomModeOrNull(
+        p: Int,
+        q: Int,
+        r: Int,
+        len: Float,
+        wid: Float,
+        hgt: Float,
+        maxFreqHz: Float,
+    ): RoomMode? {
+        val nonZero = (if (p > 0) 1 else 0) + (if (q > 0) 1 else 0) + (if (r > 0) 1 else 0)
+        if (nonZero !in 1..2) return null
+        val freq =
+            (SPEED_OF_SOUND_FT_PER_SEC / 2f) *
+                sqrt((p / len) * (p / len) + (q / wid) * (q / wid) + (r / hgt) * (r / hgt))
+        if (freq > maxFreqHz) return null
+        val type = if (nonZero == 1) ModeType.AXIAL else ModeType.TANGENTIAL
+        return RoomMode(
+            orderLabel = "($p,$q,$r)",
+            p = p,
+            q = q,
+            r = r,
+            frequencyHz = freq,
+            modeType = type,
+            isClusteredWarning = false,
+        )
+    }
+
     private fun verticalWallStrike(
-        label: String,
-        wallLabel: String,
+        input: WallStrikeInput,
         wallX: Float,
-        sx: Float,
-        sy: Float,
         mirrorX: Float,
-        mirrorY: Float,
-        lx: Float,
-        ly: Float,
-        direct: Float,
     ): ReflectionStrike {
-        val denom = (lx - mirrorX).let { if (abs(it) < 1e-4f) 1e-4f else it }
+        val mirrorY = input.sy
+        val denom = (input.lx - mirrorX).let { if (abs(it) < 1e-4f) 1e-4f else it }
         val t = ((wallX - mirrorX) / denom).coerceIn(0f, 1f)
-        val strikeY = mirrorY + t * (ly - mirrorY)
-        val reflected = hypot(wallX - sx, strikeY - sy) + hypot(lx - wallX, ly - strikeY)
-        val delayMs = ((reflected - direct) * 1000f / SPEED_OF_SOUND_FT_PER_SEC).coerceAtLeast(0f)
+        val strikeY = mirrorY + t * (input.ly - mirrorY)
+        val reflected = hypot(wallX - input.sx, strikeY - input.sy) + hypot(input.lx - wallX, input.ly - strikeY)
+        val delayMs = ((reflected - input.direct) * 1000f / SPEED_OF_SOUND_FT_PER_SEC).coerceAtLeast(0f)
         return ReflectionStrike(
-            sourceLabel = label,
-            wallLabel = wallLabel,
+            sourceLabel = input.sourceLabel,
+            wallLabel = input.wallLabel,
             strikeXFt = wallX,
             strikeYFt = strikeY,
             mirrorSourceXFt = mirrorX,
             mirrorSourceYFt = mirrorY,
-            directPathFt = direct,
+            directPathFt = input.direct,
             reflectedPathFt = reflected,
             delayMs = delayMs,
             isDangerousEarlyReflection = delayMs in EARLY_REFLECTION_MIN_MS..EARLY_REFLECTION_MAX_MS,
@@ -186,30 +158,24 @@ object RoomGeometrySolver {
     }
 
     private fun horizontalWallStrike(
-        label: String,
-        wallLabel: String,
+        input: WallStrikeInput,
         wallY: Float,
-        sx: Float,
-        sy: Float,
-        mirrorX: Float,
         mirrorY: Float,
-        lx: Float,
-        ly: Float,
-        direct: Float,
     ): ReflectionStrike {
-        val denom = (ly - mirrorY).let { if (abs(it) < 1e-4f) 1e-4f else it }
+        val mirrorX = input.sx
+        val denom = (input.ly - mirrorY).let { if (abs(it) < 1e-4f) 1e-4f else it }
         val t = ((wallY - mirrorY) / denom).coerceIn(0f, 1f)
-        val strikeX = mirrorX + t * (lx - mirrorX)
-        val reflected = hypot(strikeX - sx, wallY - sy) + hypot(lx - strikeX, ly - wallY)
-        val delayMs = ((reflected - direct) * 1000f / SPEED_OF_SOUND_FT_PER_SEC).coerceAtLeast(0f)
+        val strikeX = mirrorX + t * (input.lx - mirrorX)
+        val reflected = hypot(strikeX - input.sx, wallY - input.sy) + hypot(input.lx - strikeX, input.ly - wallY)
+        val delayMs = ((reflected - input.direct) * 1000f / SPEED_OF_SOUND_FT_PER_SEC).coerceAtLeast(0f)
         return ReflectionStrike(
-            sourceLabel = label,
-            wallLabel = wallLabel,
+            sourceLabel = input.sourceLabel,
+            wallLabel = input.wallLabel,
             strikeXFt = strikeX,
-            strikeYFt = strikeY,
+            strikeYFt = wallY,
             mirrorSourceXFt = mirrorX,
             mirrorSourceYFt = mirrorY,
-            directPathFt = direct,
+            directPathFt = input.direct,
             reflectedPathFt = reflected,
             delayMs = delayMs,
             isDangerousEarlyReflection = delayMs in EARLY_REFLECTION_MIN_MS..EARLY_REFLECTION_MAX_MS,

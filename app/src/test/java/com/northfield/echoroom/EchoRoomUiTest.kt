@@ -1,11 +1,13 @@
 package com.northfield.echoroom
 
 import android.app.Application
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.echoroom.billing.BillingEntitlementManager
 import com.northfield.echoroom.cloud.FirebaseAcousticSyncRepository
@@ -14,8 +16,6 @@ import com.northfield.echoroom.data.local.EchoRoomDatabase
 import com.northfield.echoroom.data.local.UserPreferencesRepository
 import com.northfield.echoroom.ui.EchoRoomApp
 import com.northfield.echoroom.ui.EchoRoomViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.getValue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

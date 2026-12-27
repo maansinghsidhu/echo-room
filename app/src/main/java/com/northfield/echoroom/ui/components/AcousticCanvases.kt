@@ -207,104 +207,133 @@ fun RoomRayTraceCanvas(
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = { offset ->
-                            val pad = 22.dp.toPx()
-                            val rw = (size.width - pad * 2f).coerceAtLeast(40f)
-                            val rh = (size.height - pad * 2f).coerceAtLeast(40f)
-                            val g = latestGeom
-                            val pts =
-                                listOf(
-                                    Offset(pad + g.leftSpeakerXNorm * rw, pad + g.leftSpeakerYNorm * rh),
-                                    Offset(pad + g.rightSpeakerXNorm * rw, pad + g.rightSpeakerYNorm * rh),
-                                    Offset(pad + g.listenerXNorm * rw, pad + g.listenerYNorm * rh),
-                                )
                             activeHandle =
-                                pts.indices.minByOrNull { hypot(pts[it].x - offset.x, pts[it].y - offset.y) }
-                                    ?.takeIf { idx ->
-                                        hypot(pts[idx].x - offset.x, pts[idx].y - offset.y) <= 56.dp.toPx()
-                                    } ?: 2
+                                resolveDragHandle(
+                                    offset = offset,
+                                    width = size.width.toFloat(),
+                                    height = size.height.toFloat(),
+                                    pad = 22.dp.toPx(),
+                                    geometry = latestGeom,
+                                    hitRadius = 56.dp.toPx(),
+                                )
                         },
                         onDragEnd = { activeHandle = -1 },
                         onDragCancel = { activeHandle = -1 },
                         onDrag = { change, _ ->
                             change.consume()
-                            val pad = 22.dp.toPx()
-                            val rw = (size.width - pad * 2f).coerceAtLeast(40f)
-                            val rh = (size.height - pad * 2f).coerceAtLeast(40f)
-                            val nx = ((change.position.x - pad) / rw).coerceIn(0.08f, 0.92f)
-                            val ny = ((change.position.y - pad) / rh).coerceIn(0.08f, 0.92f)
-                            val g = latestGeom
-                            val snappedX =
-                                if (activeHandle == 2 && abs(nx - 0.5f) < 0.025f) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    0.5f
-                                } else {
-                                    nx
-                                }
                             val updated =
-                                when (activeHandle) {
-                                    0 -> g.copy(leftSpeakerXNorm = snappedX, leftSpeakerYNorm = ny)
-                                    1 -> g.copy(rightSpeakerXNorm = snappedX, rightSpeakerYNorm = ny)
-                                    else -> g.copy(listenerXNorm = snappedX, listenerYNorm = ny)
-                                }
+                                updateHandleGeometry(
+                                    position = change.position,
+                                    width = size.width.toFloat(),
+                                    height = size.height.toFloat(),
+                                    pad = 22.dp.toPx(),
+                                    activeHandle = activeHandle,
+                                    geometry = latestGeom,
+                                    onSnap = { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
+                                )
                             onGeometryChanged(updated)
                         },
                     )
                 },
     ) {
-        val pad = 22.dp.toPx()
-        val rw = (size.width - pad * 2f).coerceAtLeast(40f)
-        val rh = (size.height - pad * 2f).coerceAtLeast(40f)
-
-        drawRoomBlueprintGrid(pad, rw, rh, scheme.outlineVariant.copy(alpha = 0.45f))
-        drawRect(
-            color = scheme.surfaceContainerLowest,
-            topLeft = Offset(pad, pad),
-            size = Size(rw, rh),
-            style = Stroke(width = 2.5.dp.toPx()),
+        drawRayTraceScene(
+            room = room,
+            geometry = geometry,
+            strikes = strikes,
+            scheme = scheme,
+            textMeasurer = textMeasurer,
         )
-        drawRect(
-            color = scheme.onSurface,
-            topLeft = Offset(pad, pad),
-            size = Size(rw, rh),
-            style = Stroke(width = 2.dp.toPx()),
-        )
-
-        val lPt = Offset(pad + geometry.leftSpeakerXNorm * rw, pad + geometry.leftSpeakerYNorm * rh)
-        val rPt = Offset(pad + geometry.rightSpeakerXNorm * rw, pad + geometry.rightSpeakerYNorm * rh)
-        val mPt = Offset(pad + geometry.listenerXNorm * rw, pad + geometry.listenerYNorm * rh)
-
-        // Direct paths
-        drawLine(scheme.secondary.copy(alpha = 0.7f), lPt, mPt, strokeWidth = 1.8.dp.toPx())
-        drawLine(scheme.secondary.copy(alpha = 0.7f), rPt, mPt, strokeWidth = 1.8.dp.toPx())
-
-        // First-reflection strikes & mirror rays
-        strikes.filter { it.isDangerousEarlyReflection }.forEach { strike ->
-            val src = if (strike.sourceLabel == "Left") lPt else rPt
-            val sx = pad + (strike.strikeXFt / room.widthFt.coerceAtLeast(1f)).coerceIn(0f, 1f) * rw
-            val sy = pad + (strike.strikeYFt / room.lengthFt.coerceAtLeast(1f)).coerceIn(0f, 1f) * rh
-            val wallPt = Offset(sx, sy)
-
-            drawLine(
-                color = TerracottaRayAccent.copy(alpha = 0.75f),
-                start = src,
-                end = wallPt,
-                strokeWidth = 1.6.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 6f)),
-            )
-            drawLine(
-                color = TerracottaRayAccent.copy(alpha = 0.75f),
-                start = wallPt,
-                end = mPt,
-                strokeWidth = 1.6.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 6f)),
-            )
-            drawCircle(color = TerracottaRayAccent, radius = 5.5.dp.toPx(), center = wallPt)
-        }
-
-        drawStudioNode(lPt, "L", scheme.tertiary, scheme.onTertiary, textMeasurer)
-        drawStudioNode(rPt, "R", scheme.tertiary, scheme.onTertiary, textMeasurer)
-        drawStudioNode(mPt, "MIC", scheme.primary, scheme.onPrimary, textMeasurer)
     }
+}
+
+private fun resolveDragHandle(
+    offset: Offset,
+    width: Float,
+    height: Float,
+    pad: Float,
+    geometry: SpeakerListenerGeometry,
+    hitRadius: Float,
+): Int {
+    val rw = (width - pad * 2f).coerceAtLeast(40f)
+    val rh = (height - pad * 2f).coerceAtLeast(40f)
+    val pts =
+        listOf(
+            Offset(pad + geometry.leftSpeakerXNorm * rw, pad + geometry.leftSpeakerYNorm * rh),
+            Offset(pad + geometry.rightSpeakerXNorm * rw, pad + geometry.rightSpeakerYNorm * rh),
+            Offset(pad + geometry.listenerXNorm * rw, pad + geometry.listenerYNorm * rh),
+        )
+    val closest = pts.indices.minByOrNull { hypot(pts[it].x - offset.x, pts[it].y - offset.y) }
+    val inRange = closest != null && hypot(pts[closest].x - offset.x, pts[closest].y - offset.y) <= hitRadius
+    return if (inRange) closest!! else 2
+}
+
+private fun updateHandleGeometry(
+    position: Offset,
+    width: Float,
+    height: Float,
+    pad: Float,
+    activeHandle: Int,
+    geometry: SpeakerListenerGeometry,
+    onSnap: () -> Unit,
+): SpeakerListenerGeometry {
+    val rw = (width - pad * 2f).coerceAtLeast(40f)
+    val rh = (height - pad * 2f).coerceAtLeast(40f)
+    val nx = ((position.x - pad) / rw).coerceIn(0.08f, 0.92f)
+    val ny = ((position.y - pad) / rh).coerceIn(0.08f, 0.92f)
+    val snappedX =
+        if (activeHandle == 2 && abs(nx - 0.5f) < 0.025f) {
+            onSnap()
+            0.5f
+        } else {
+            nx
+        }
+    return when (activeHandle) {
+        0 -> geometry.copy(leftSpeakerXNorm = snappedX, leftSpeakerYNorm = ny)
+        1 -> geometry.copy(rightSpeakerXNorm = snappedX, rightSpeakerYNorm = ny)
+        else -> geometry.copy(listenerXNorm = snappedX, listenerYNorm = ny)
+    }
+}
+
+private fun DrawScope.drawRayTraceScene(
+    room: RoomDimensions,
+    geometry: SpeakerListenerGeometry,
+    strikes: List<ReflectionStrike>,
+    scheme: androidx.compose.material3.ColorScheme,
+    textMeasurer: TextMeasurer,
+) {
+    val pad = 22.dp.toPx()
+    val rw = (size.width - pad * 2f).coerceAtLeast(40f)
+    val rh = (size.height - pad * 2f).coerceAtLeast(40f)
+
+    drawRoomBlueprintGrid(pad, rw, rh, scheme.outlineVariant.copy(alpha = 0.45f))
+    drawRect(
+        color = scheme.onSurface,
+        topLeft = Offset(pad, pad),
+        size = Size(rw, rh),
+        style = Stroke(width = 2.dp.toPx()),
+    )
+
+    val lPt = Offset(pad + geometry.leftSpeakerXNorm * rw, pad + geometry.leftSpeakerYNorm * rh)
+    val rPt = Offset(pad + geometry.rightSpeakerXNorm * rw, pad + geometry.rightSpeakerYNorm * rh)
+    val mPt = Offset(pad + geometry.listenerXNorm * rw, pad + geometry.listenerYNorm * rh)
+
+    drawLine(scheme.secondary.copy(alpha = 0.7f), lPt, mPt, strokeWidth = 1.8.dp.toPx())
+    drawLine(scheme.secondary.copy(alpha = 0.7f), rPt, mPt, strokeWidth = 1.8.dp.toPx())
+
+    strikes.filter { it.isDangerousEarlyReflection }.forEach { strike ->
+        val src = if (strike.sourceLabel == "Left") lPt else rPt
+        val sx = pad + (strike.strikeXFt / room.widthFt.coerceAtLeast(1f)).coerceIn(0f, 1f) * rw
+        val sy = pad + (strike.strikeYFt / room.lengthFt.coerceAtLeast(1f)).coerceIn(0f, 1f) * rh
+        val wallPt = Offset(sx, sy)
+        val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))
+        drawLine(TerracottaRayAccent.copy(alpha = 0.75f), src, wallPt, strokeWidth = 1.6.dp.toPx(), pathEffect = dash)
+        drawLine(TerracottaRayAccent.copy(alpha = 0.75f), wallPt, mPt, strokeWidth = 1.6.dp.toPx(), pathEffect = dash)
+        drawCircle(color = TerracottaRayAccent, radius = 5.5.dp.toPx(), center = wallPt)
+    }
+
+    drawStudioNode(lPt, "L", scheme.tertiary, scheme.onTertiary, textMeasurer)
+    drawStudioNode(rPt, "R", scheme.tertiary, scheme.onTertiary, textMeasurer)
+    drawStudioNode(mPt, "MIC", scheme.primary, scheme.onPrimary, textMeasurer)
 }
 
 private fun DrawScope.drawRoomBlueprintGrid(

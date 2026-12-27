@@ -14,7 +14,9 @@ import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.sqrt
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -61,79 +63,27 @@ object StudioAudioHardware {
                     AudioFormat.ENCODING_PCM_16BIT,
                 )
             if (minBuf <= 0) {
-                return@withContext AudioCaptureResult.Failure(
-                    "Audio input hardware unavailable on this device.",
-                )
+                return@withContext AudioCaptureResult.Failure("Audio input hardware unavailable on this device.")
             }
 
-            val (recorder, usedUnprocessed) = createAudioRecord(context, preferUnprocessed, sampleRate, minBuf * 2)
-                ?: return@withContext AudioCaptureResult.Failure(
-                    "Microphone permission missing or audio input busy.",
-                )
+            val recPair = createAudioRecord(context, preferUnprocessed, sampleRate, minBuf * 2)
+                ?: return@withContext AudioCaptureResult.Failure("Microphone permission missing or audio input busy.")
+            val (recorder, usedUnprocessed) = recPair
 
             try {
-                val frameSize = 1024
-                val readBuf = ShortArray(frameSize)
-                val ringBuffer = FloatArray(sampleRate * 2)
-                var writePos = 0
-                var triggered = false
-                var postTriggerSamples = 0
-                val postTriggerTarget = (sampleRate * 1.15f).toInt()
-                var maxPeak = 0f
-                val startMs = System.currentTimeMillis()
-
                 recorder.startRecording()
                 if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                    return@withContext AudioCaptureResult.Failure("Unable to start microphone stream.")
+                    AudioCaptureResult.Failure("Unable to start microphone stream.")
+                } else {
+                    readClapWindow(
+                        recorder = recorder,
+                        sampleRate = sampleRate,
+                        maxWaitMs = maxWaitMs,
+                        usedUnprocessed = usedUnprocessed,
+                        onLevelUpdate = onLevelUpdate,
+                        scope = this,
+                    )
                 }
-
-                while (isActive) {
-                    val read = recorder.read(readBuf, 0, frameSize)
-                    if (read <= 0) break
-
-                    var sumSq = 0.0
-                    var framePeak = 0f
-                    for (i in 0 until read) {
-                        val norm = readBuf[i] / Short.MAX_VALUE.toFloat()
-                        sumSq += norm * norm
-                        val a = abs(norm)
-                        if (a > framePeak) framePeak = a
-                        if (a > maxPeak) maxPeak = a
-                        if (writePos < ringBuffer.size) {
-                            ringBuffer[writePos++] = norm
-                        }
-                    }
-
-                    val rms = sqrt(sumSq / max(1, read)).toFloat().coerceAtLeast(1e-5f)
-                    val dbfs = (20f * log10(rms)).coerceIn(-80f, 0f)
-                    onLevelUpdate(dbfs)
-
-                    if (!triggered && framePeak >= 0.24f) {
-                        triggered = true
-                        writePos = 0
-                        for (i in 0 until read) {
-                            ringBuffer[writePos++] = readBuf[i] / Short.MAX_VALUE.toFloat()
-                        }
-                    } else if (triggered) {
-                        postTriggerSamples += read
-                        if (postTriggerSamples >= postTriggerTarget || writePos >= ringBuffer.size) {
-                            break
-                        }
-                    } else if (writePos >= ringBuffer.size - frameSize) {
-                        // Keep rolling headroom before clap arrives
-                        writePos = 0
-                    }
-
-                    if (!triggered && System.currentTimeMillis() - startMs > maxWaitMs) {
-                        return@withContext AudioCaptureResult.Failure(
-                            "No clap transient detected within 5s. Clap sharply near the mic or run Studio Demo Impulse.",
-                        )
-                    }
-                }
-
-                val captured = ringBuffer.copyOf(writePos.coerceAtLeast(2048))
-                val peakDb = (20f * log10(maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
-                AudioCaptureResult.Success(captured, usedUnprocessed, peakDb)
             } catch (sec: SecurityException) {
                 AudioCaptureResult.Failure("Microphone permission denied: ${sec.message ?: "check Settings"}")
             } catch (err: IllegalStateException) {
@@ -143,6 +93,60 @@ object StudioAudioHardware {
                 runCatching { recorder.release() }
             }
         }
+
+    private fun readClapWindow(
+        recorder: AudioRecord,
+        sampleRate: Int,
+        maxWaitMs: Long,
+        usedUnprocessed: Boolean,
+        onLevelUpdate: (Float) -> Unit,
+        scope: CoroutineScope,
+    ): AudioCaptureResult {
+        val frameSize = 1024
+        val readBuf = ShortArray(frameSize)
+        val ringBuffer = FloatArray(sampleRate * 2)
+        var writePos = 0
+        var triggered = false
+        var postTriggerSamples = 0
+        val postTriggerTarget = (sampleRate * 1.15f).toInt()
+        var maxPeak = 0f
+        val startMs = System.currentTimeMillis()
+        var keepReading = true
+
+        while (scope.isActive && keepReading) {
+            val read = recorder.read(readBuf, 0, frameSize)
+            if (read <= 0) {
+                keepReading = false
+            } else {
+                val framePeak = copyNormalizedFrame(readBuf, read, ringBuffer, writePos)
+                writePos = (writePos + read).coerceAtMost(ringBuffer.size)
+                maxPeak = max(maxPeak, framePeak)
+                onLevelUpdate(computeFrameDbfs(readBuf, read))
+
+                if (!triggered && framePeak >= 0.24f) {
+                    triggered = true
+                    writePos = copyNormalizedFrameReset(readBuf, read, ringBuffer)
+                } else if (triggered) {
+                    postTriggerSamples += read
+                    if (postTriggerSamples >= postTriggerTarget || writePos >= ringBuffer.size) {
+                        keepReading = false
+                    }
+                } else if (writePos >= ringBuffer.size - frameSize) {
+                    writePos = 0
+                }
+
+                if (!triggered && System.currentTimeMillis() - startMs > maxWaitMs) {
+                    return AudioCaptureResult.Failure(
+                        "No clap transient within 5s. Clap near mic or run Studio Reference Impulse.",
+                    )
+                }
+            }
+        }
+
+        val captured = ringBuffer.copyOf(writePos.coerceAtLeast(2048))
+        val peakDb = (20f * log10(maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
+        return AudioCaptureResult.Success(captured, usedUnprocessed, peakDb)
+    }
 
     @SuppressLint("MissingPermission")
     suspend fun playAndCaptureLogSweep(
@@ -163,51 +167,17 @@ object StudioAudioHardware {
                 return@withContext AudioCaptureResult.Failure("Audio hardware unavailable for sweep capture.")
             }
 
-            val (recorder, usedUnprocessed) = createAudioRecord(context, preferUnprocessed, sampleRate, minRecBuf * 2)
-                ?: return@withContext AudioCaptureResult.Failure(
-                    "Microphone permission missing or audio input busy.",
-                )
-
+            val recPair = createAudioRecord(context, preferUnprocessed, sampleRate, minRecBuf * 2)
+                ?: return@withContext AudioCaptureResult.Failure("Microphone permission missing or audio input busy.")
+            val (recorder, usedUnprocessed) = recPair
             val track = createSweepAudioTrack(sampleRate, sweepPcm.size * 2)
-                ?: run {
-                    runCatching { recorder.release() }
-                    return@withContext AudioCaptureResult.Failure("Audio output track unavailable.")
-                }
+            if (track == null) {
+                runCatching { recorder.release() }
+                return@withContext AudioCaptureResult.Failure("Audio output track unavailable.")
+            }
 
             try {
-                val captureTarget = sweepPcm.size + (sampleRate * 1.0f).toInt()
-                val captured = FloatArray(captureTarget)
-                var pos = 0
-                var maxPeak = 0f
-                val readBuf = ShortArray(1024)
-
-                recorder.startRecording()
-                val playJob =
-                    launch {
-                        delay(120)
-                        track.play()
-                        track.write(sweepPcm, 0, sweepPcm.size)
-                    }
-
-                while (isActive && pos < captureTarget) {
-                    val n = recorder.read(readBuf, 0, minOf(readBuf.size, captureTarget - pos))
-                    if (n <= 0) break
-                    var sumSq = 0.0
-                    for (i in 0 until n) {
-                        val v = readBuf[i] / Short.MAX_VALUE.toFloat()
-                        captured[pos++] = v
-                        sumSq += v * v
-                        val a = abs(v)
-                        if (a > maxPeak) maxPeak = a
-                    }
-                    val rms = sqrt(sumSq / max(1, n)).toFloat().coerceAtLeast(1e-5f)
-                    onLevelUpdate((20f * log10(rms)).coerceIn(-80f, 0f))
-                }
-                playJob.join()
-
-                val ir = AcousticDspEngine.deconvolveRecordedSweep(captured.copyOf(pos), sampleRate)
-                val peakDb = (20f * log10(maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
-                AudioCaptureResult.Success(ir, usedUnprocessed, peakDb)
+                executeSweepCapture(recorder, track, sweepPcm, sampleRate, usedUnprocessed, onLevelUpdate)
             } catch (sec: SecurityException) {
                 AudioCaptureResult.Failure("Microphone permission denied: ${sec.message ?: "check Settings"}")
             } catch (err: IllegalStateException) {
@@ -219,6 +189,92 @@ object StudioAudioHardware {
                 runCatching { recorder.release() }
             }
         }
+
+    private suspend fun executeSweepCapture(
+        recorder: AudioRecord,
+        track: AudioTrack,
+        sweepPcm: ShortArray,
+        sampleRate: Int,
+        usedUnprocessed: Boolean,
+        onLevelUpdate: (Float) -> Unit,
+    ): AudioCaptureResult =
+        coroutineScope {
+            val captureTarget = sweepPcm.size + (sampleRate * 1.0f).toInt()
+            val captured = FloatArray(captureTarget)
+            var pos = 0
+            var maxPeak = 0f
+            val readBuf = ShortArray(1024)
+
+            recorder.startRecording()
+            val playJob =
+                launch {
+                    delay(120)
+                    track.play()
+                    track.write(sweepPcm, 0, sweepPcm.size)
+                }
+
+            var active = true
+            while (isActive && pos < captureTarget && active) {
+                val n = recorder.read(readBuf, 0, minOf(readBuf.size, captureTarget - pos))
+                if (n <= 0) {
+                    active = false
+                } else {
+                    val framePeak = copyNormalizedFrame(readBuf, n, captured, pos)
+                    pos += n
+                    maxPeak = max(maxPeak, framePeak)
+                    onLevelUpdate(computeFrameDbfs(readBuf, n))
+                }
+            }
+            playJob.join()
+
+            val ir = AcousticDspEngine.deconvolveRecordedSweep(captured.copyOf(pos), sampleRate)
+            val peakDb = (20f * log10(maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
+            AudioCaptureResult.Success(ir, usedUnprocessed, peakDb)
+        }
+
+    private fun copyNormalizedFrame(
+        readBuf: ShortArray,
+        count: Int,
+        dest: FloatArray,
+        offset: Int,
+    ): Float {
+        var peak = 0f
+        var idx = offset
+        for (i in 0 until count) {
+            if (idx >= dest.size) break
+            val norm = readBuf[i] / Short.MAX_VALUE.toFloat()
+            dest[idx++] = norm
+            val a = abs(norm)
+            if (a > peak) peak = a
+        }
+        return peak
+    }
+
+    private fun copyNormalizedFrameReset(
+        readBuf: ShortArray,
+        count: Int,
+        dest: FloatArray,
+    ): Int {
+        var idx = 0
+        for (i in 0 until count) {
+            if (idx >= dest.size) break
+            dest[idx++] = readBuf[i] / Short.MAX_VALUE.toFloat()
+        }
+        return idx
+    }
+
+    private fun computeFrameDbfs(
+        readBuf: ShortArray,
+        count: Int,
+    ): Float {
+        var sumSq = 0.0
+        for (i in 0 until count) {
+            val v = readBuf[i] / Short.MAX_VALUE.toFloat()
+            sumSq += v * v
+        }
+        val rms = sqrt(sumSq / max(1, count)).toFloat().coerceAtLeast(1e-5f)
+        return (20f * log10(rms)).coerceIn(-80f, 0f)
+    }
 
     @SuppressLint("MissingPermission")
     private fun createAudioRecord(

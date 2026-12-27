@@ -175,7 +175,8 @@ class BillingEntitlementManager(
         if (client == null || !client.isReady || details == null) {
             _state.update {
                 it.copy(
-                    statusMessage = "Play Billing catalog offline. Enable Test Pro Preview in Settings to evaluate Pro.",
+                    statusMessage =
+                        "Play Billing catalog offline. Enable Test Pro Preview in Settings to evaluate Pro.",
                 )
             }
             return

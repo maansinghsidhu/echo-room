@@ -4,6 +4,8 @@ object MicCalibrationParser {
     const val MAX_FILE_BYTES = 2 * 1024 * 1024
     const val MAX_LINES = 50_000
     const val MAX_POINTS = 10_000
+    private val COMMENT_PREFIXES = listOf("*", "#", "\"", ";")
+    private val DELIMITER_REGEX = Regex("[,;\\s\\t]+")
 
     fun parse(
         fileName: String,
@@ -14,49 +16,50 @@ object MicCalibrationParser {
         }
 
         val points = ArrayList<CalibrationPoint>(256)
+        var lineOverflow = false
         var lineCount = 0
-        rawText.lineSequence().forEach { line ->
+        for (line in rawText.lineSequence()) {
             lineCount++
             if (lineCount > MAX_LINES) {
-                return Result.failure(IllegalArgumentException("Calibration file exceeds $MAX_LINES lines."))
+                lineOverflow = true
+                break
             }
-            val trimmed = line.trim()
-            if (trimmed.isEmpty() ||
-                trimmed.startsWith("*") ||
-                trimmed.startsWith("#") ||
-                trimmed.startsWith("\"") ||
-                trimmed.startsWith(";")
-            ) {
-                return@forEach
-            }
-            val tokens = trimmed.split(Regex("[,;\\s\\t]+")).filter { it.isNotEmpty() }
-            if (tokens.size >= 2) {
-                val freq = tokens[0].toFloatOrNull()
-                val offset = tokens[1].toFloatOrNull()
-                if (freq != null &&
-                    offset != null &&
-                    freq.isFinite() &&
-                    offset.isFinite() &&
-                    freq in 5f..24000f &&
-                    offset in -35f..35f
-                ) {
-                    if (points.size < MAX_POINTS) {
-                        points += CalibrationPoint(freq, offset)
-                    }
-                }
+            val point = parsePointRow(line)
+            if (point != null && points.size < MAX_POINTS) {
+                points += point
             }
         }
 
-        if (points.size < 3) {
-            return Result.failure(
-                IllegalArgumentException("Expected at least 3 valid frequency/dB rows in calibration file."),
-            )
+        return when {
+            lineOverflow ->
+                Result.failure(IllegalArgumentException("Calibration file exceeds $MAX_LINES lines."))
+            points.size < 3 ->
+                Result.failure(
+                    IllegalArgumentException("Expected at least 3 valid frequency/dB rows in calibration file."),
+                )
+            else ->
+                Result.success(
+                    MicCalibrationCurve(
+                        name = fileName.ifBlank { "External Measurement Mic" },
+                        points = points.sortedBy { it.frequencyHz },
+                    ),
+                )
         }
-        return Result.success(
-            MicCalibrationCurve(
-                name = fileName.ifBlank { "External Measurement Mic" },
-                points = points.sortedBy { it.frequencyHz },
-            ),
-        )
+    }
+
+    private fun parsePointRow(rawLine: String): CalibrationPoint? {
+        val trimmed = rawLine.trim()
+        val isComment = trimmed.isEmpty() || COMMENT_PREFIXES.any { trimmed.startsWith(it) }
+        if (isComment) return null
+
+        val tokens = trimmed.split(DELIMITER_REGEX).filter { it.isNotEmpty() }
+        if (tokens.size < 2) return null
+
+        val freq = tokens[0].toFloatOrNull()
+        val offset = tokens[1].toFloatOrNull()
+        val validNumbers =
+            freq != null && offset != null && freq.isFinite() && offset.isFinite()
+        val inBounds = validNumbers && freq!! in 5f..24000f && offset!! in -35f..35f
+        return if (inBounds) CalibrationPoint(freq!!, offset!!) else null
     }
 }
