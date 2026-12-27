@@ -75,6 +75,13 @@ fun RoomRayTraceScreen(
         }
 
         item {
+            StandingWaveModesCard(
+                modes = state.roomModes,
+                modalGrade = state.modalGrade,
+            )
+        }
+
+        item {
             RoomDimensionControlsCard(
                 room = state.activeRoom,
                 geometry = state.activeGeometry,
@@ -83,13 +90,6 @@ fun RoomRayTraceScreen(
                 onUpdateRoom = onUpdateRoom,
                 onGeometryChange = onGeometryChange,
                 onOpenPaywall = onOpenPaywall,
-            )
-        }
-
-        item {
-            StandingWaveModesCard(
-                modes = state.roomModes,
-                modalGrade = state.modalGrade,
             )
         }
 

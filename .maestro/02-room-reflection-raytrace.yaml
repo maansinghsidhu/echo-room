@@ -13,12 +13,14 @@ appId: com.northfield.echoroom
     element:
       id: "card_first_reflections"
     direction: DOWN
+    speed: 65
 - assertVisible:
     id: "card_first_reflections"
 - scrollUntilVisible:
     element:
       id: "card_standing_modes"
     direction: DOWN
+    speed: 65
     timeout: 30000
 - assertVisible:
     id: "card_standing_modes"
