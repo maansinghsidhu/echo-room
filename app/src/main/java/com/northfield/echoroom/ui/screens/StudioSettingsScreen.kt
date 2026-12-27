@@ -241,31 +241,42 @@ private fun ProMembershipCard(
             }
 
             if (BuildConfig.DEBUG || !BuildConfig.BILLING_ENABLED) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Test Pro Preview (Offline QA)",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                        Text(
-                            text = "Evaluate Pro screens & workflows offline without Play billing.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                    Switch(
-                        checked = entitlement.isPreviewPro,
-                        onCheckedChange = onSetPreviewPro,
-                        modifier = Modifier.testTag("switch_test_pro_preview"),
-                    )
-                }
+                TestProPreviewToggleRow(
+                    isPreviewPro = entitlement.isPreviewPro,
+                    onSetPreviewPro = onSetPreviewPro,
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun TestProPreviewToggleRow(
+    isPreviewPro: Boolean,
+    onSetPreviewPro: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Test Pro Preview (Offline QA)",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = "Evaluate Pro screens & workflows offline without Play billing.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        Switch(
+            checked = isPreviewPro,
+            onCheckedChange = onSetPreviewPro,
+            modifier = Modifier.testTag("switch_test_pro_preview"),
+        )
     }
 }
 

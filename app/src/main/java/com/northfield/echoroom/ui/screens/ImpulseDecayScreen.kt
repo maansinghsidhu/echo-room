@@ -128,29 +128,40 @@ fun ImpulseDecayScreen(
     }
 
     pendingDelete?.let { target ->
-        AlertDialog(
-            onDismissRequest = { pendingDeleteId = null },
-            title = { Text("Delete Measurement?") },
-            text = {
-                Text("Remove \"${target.sourceLabel}\" (${fmt2(target.averageRt60Seconds)}s RT60) from history?")
+        DeleteMeasurementDialog(
+            target = target,
+            onConfirm = {
+                onDeleteMeasurement(target.id)
+                pendingDeleteId = null
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteMeasurement(target.id)
-                        pendingDeleteId = null
-                    },
-                ) {
-                    Text("Delete")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDeleteId = null }) {
-                    Text("Cancel")
-                }
-            },
+            onDismiss = { pendingDeleteId = null },
         )
     }
+}
+
+@Composable
+private fun DeleteMeasurementDialog(
+    target: ImpulseMeasurement,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete Measurement?") },
+        text = {
+            Text("Remove \"${target.sourceLabel}\" (${fmt2(target.averageRt60Seconds)}s RT60) from history?")
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("Delete")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

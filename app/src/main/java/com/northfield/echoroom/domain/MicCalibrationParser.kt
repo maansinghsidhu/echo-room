@@ -53,9 +53,8 @@ object MicCalibrationParser {
         val tokens = if (isComment) emptyList() else trimmed.split(DELIMITER_REGEX).filter { it.isNotEmpty() }
         val freq = tokens.getOrNull(0)?.toFloatOrNull()
         val offset = tokens.getOrNull(1)?.toFloatOrNull()
-        val valid =
-            freq != null && offset != null && freq.isFinite() && offset.isFinite() &&
-                freq in 5f..24000f && offset in -35f..35f
+        val finite = freq != null && offset != null && freq.isFinite() && offset.isFinite()
+        val valid = finite && freq!! in 5f..24000f && offset!! in -35f..35f
         return if (valid) CalibrationPoint(freq!!, offset!!) else null
     }
 }
