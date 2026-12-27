@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.echoroom.billing.BillingEntitlementManager
@@ -80,23 +81,25 @@ class EchoRoomUiTest {
         // Trigger Studio Reference Impulse & verify RT60 analysis card
         composeRule.onNodeWithTag("btn_demo_impulse").performClick()
         composeRule.waitUntil(timeoutMillis = 6_000) {
-            runCatching { composeRule.onNodeWithTag("card_rt60_analysis").assertIsDisplayed() }.isSuccess
+            runCatching {
+                composeRule.onNodeWithTag("txt_avg_rt60").performScrollTo().assertIsDisplayed()
+            }.isSuccess
         }
-        composeRule.onNodeWithTag("txt_avg_rt60").assertIsDisplayed()
 
         // Switch to 2D Ray-Trace canvas
         composeRule.onNodeWithTag("nav_raytrace").performClick()
-        composeRule.onNodeWithTag("canvas_room_raytrace").assertIsDisplayed()
+        composeRule.onNodeWithTag("canvas_room_raytrace").performScrollTo().assertIsDisplayed()
 
         // Enable Test Pro Preview in Studio tab & generate AI treatment plan
         composeRule.onNodeWithTag("nav_studio").performClick()
-        composeRule.onNodeWithTag("switch_test_pro_preview").performClick()
+        composeRule.onNodeWithTag("switch_test_pro_preview").performScrollTo().performClick()
 
         composeRule.onNodeWithTag("nav_treatment").performClick()
-        composeRule.onNodeWithTag("btn_generate_ai_plan").performClick()
+        composeRule.onNodeWithTag("btn_generate_ai_plan").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 6_000) {
             runCatching {
                 composeRule.onNodeWithText("Front Corner Broadband Bass Traps (L/R)", substring = true)
+                    .performScrollTo()
                     .assertIsDisplayed()
             }.isSuccess
         }
