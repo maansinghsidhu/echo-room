@@ -379,9 +379,9 @@ class EchoRoomViewModel(
     }
 
     fun setPreviewPro(enabled: Boolean) {
+        billingController.setPreviewPro(enabled)
         viewModelScope.launch {
             prefsRepo.setPreviewProEnabled(enabled)
-            billingController.setPreviewPro(enabled)
         }
     }
 

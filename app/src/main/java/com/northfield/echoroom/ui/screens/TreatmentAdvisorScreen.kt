@@ -59,7 +59,7 @@ fun TreatmentAdvisorScreen(
         ?: state.treatmentPlans.firstOrNull()
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().testTag("list_treatment"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

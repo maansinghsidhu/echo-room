@@ -3,11 +3,13 @@ package com.northfield.echoroom
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.echoroom.billing.BillingEntitlementManager
@@ -95,11 +97,17 @@ class EchoRoomUiTest {
         composeRule.onNodeWithTag("switch_test_pro_preview").performScrollTo().performClick()
 
         composeRule.onNodeWithTag("nav_treatment").performClick()
-        composeRule.onNodeWithTag("btn_generate_ai_plan").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 6_000) {
             runCatching {
+                composeRule.onNodeWithTag("btn_generate_ai_plan").performScrollTo().assertIsDisplayed()
+            }.isSuccess
+        }
+        composeRule.onNodeWithTag("btn_generate_ai_plan").performClick()
+        composeRule.waitUntil(timeoutMillis = 6_000) {
+            runCatching {
+                composeRule.onNodeWithTag("list_treatment")
+                    .performScrollToNode(hasText("Front Corner Broadband Bass Traps (L/R)", substring = true))
                 composeRule.onNodeWithText("Front Corner Broadband Bass Traps (L/R)", substring = true)
-                    .performScrollTo()
                     .assertIsDisplayed()
             }.isSuccess
         }
