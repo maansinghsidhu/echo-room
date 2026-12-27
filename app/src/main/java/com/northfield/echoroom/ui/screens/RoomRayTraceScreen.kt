@@ -68,6 +68,13 @@ fun RoomRayTraceScreen(
         }
 
         item {
+            FirstReflectionStrikesCard(
+                strikes = state.reflectionStrikes,
+                metric = metric,
+            )
+        }
+
+        item {
             RoomDimensionControlsCard(
                 room = state.activeRoom,
                 geometry = state.activeGeometry,
@@ -76,13 +83,6 @@ fun RoomRayTraceScreen(
                 onUpdateRoom = onUpdateRoom,
                 onGeometryChange = onGeometryChange,
                 onOpenPaywall = onOpenPaywall,
-            )
-        }
-
-        item {
-            FirstReflectionStrikesCard(
-                strikes = state.reflectionStrikes,
-                metric = metric,
             )
         }
 
@@ -305,6 +305,7 @@ private fun FirstReflectionStrikesCard(
     val priorityStrikes = strikes.filter { it.isDangerousEarlyReflection }
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.testTag("card_first_reflections"),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -351,6 +352,7 @@ private fun StandingWaveModesCard(
     val axial = modes.filter { it.modeType == ModeType.AXIAL }.take(10)
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.testTag("card_standing_modes"),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

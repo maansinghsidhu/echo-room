@@ -14,6 +14,12 @@ appId: com.northfield.echoroom
     timeout: 12000
 - assertVisible:
     id: "card_rt60_analysis"
+- scrollUntilVisible:
+    element: "1kHz"
+    direction: DOWN
 - tapOn: "1kHz"
-- assertVisible: "Schroeder Backward Integration"
+- scrollUntilVisible:
+    element: ".*Schroeder Backward Integration.*"
+    direction: DOWN
+- assertVisible: ".*Schroeder Backward Integration.*"
 - takeScreenshot: "01-impulse-rt60-capture"

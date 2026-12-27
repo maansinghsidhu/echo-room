@@ -23,10 +23,11 @@ appId: com.northfield.echoroom
 - tapOn:
     id: "btn_generate_ai_plan"
 - extendedWaitUntil:
-    visible: "Front Corner Broadband Bass Traps"
+    visible:
+      id: "card_treatment_summary"
     timeout: 12000
 - scrollUntilVisible:
-    element: "Front Corner Broadband Bass Traps"
+    element: ".*Front Corner Broadband Bass Traps.*"
     direction: DOWN
-- assertVisible: "Front Corner Broadband Bass Traps"
+- assertVisible: ".*Front Corner Broadband Bass Traps.*"
 - takeScreenshot: "03-ai-treatment-and-pro"

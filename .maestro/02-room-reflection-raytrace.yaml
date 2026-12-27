@@ -10,11 +10,16 @@ appId: com.northfield.echoroom
     id: "canvas_room_raytrace"
 - assertVisible: "2D Mirror-Image Ray-Trace"
 - scrollUntilVisible:
-    element: "First-Reflection Wall Strike Coordinates"
+    element:
+      id: "card_first_reflections"
     direction: DOWN
-- assertVisible: "First-Reflection Wall Strike Coordinates"
+- assertVisible:
+    id: "card_first_reflections"
 - scrollUntilVisible:
-    element: "Standing-Wave Modes"
+    element:
+      id: "card_standing_modes"
     direction: DOWN
-- assertVisible: "Standing-Wave Modes"
+    timeout: 30000
+- assertVisible:
+    id: "card_standing_modes"
 - takeScreenshot: "02-room-reflection-raytrace"

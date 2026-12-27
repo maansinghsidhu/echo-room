@@ -258,6 +258,7 @@ private fun ReportsExportCard(
 private fun TreatmentPlanSummaryCard(plan: TreatmentPlan) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.testTag("card_treatment_summary"),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
