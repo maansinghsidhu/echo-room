@@ -167,49 +167,69 @@ private fun AiPlannerCard(
                 }
             }
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(
-                    onClick = onPickPhotos,
-                    modifier = Modifier.testTag("btn_pick_room_photos"),
-                ) {
-                    Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        if (selectedPhotos.isEmpty()) {
-                            stringResource(R.string.action_add_room_photos)
-                        } else {
-                            stringResource(R.string.label_photos_count, selectedPhotos.size)
-                        },
-                    )
-                }
+            AiPlannerActionsRow(
+                photoCount = selectedPhotos.size,
+                isProActive = state.entitlement.isProActive,
+                isGeneratingPlan = state.isGeneratingPlan,
+                onPickPhotos = onPickPhotos,
+                onGeneratePlan = onGeneratePlan,
+                onOpenPaywall = onOpenPaywall,
+            )
+        }
+    }
+}
 
-                if (state.entitlement.isProActive) {
-                    Button(
-                        onClick = onGeneratePlan,
-                        enabled = !state.isGeneratingPlan,
-                        modifier = Modifier.testTag("btn_generate_ai_plan"),
-                    ) {
-                        if (state.isGeneratingPlan) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.label_analyzing_room))
-                        } else {
-                            Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.action_generate_plan))
-                        }
-                    }
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AiPlannerActionsRow(
+    photoCount: Int,
+    isProActive: Boolean,
+    isGeneratingPlan: Boolean,
+    onPickPhotos: () -> Unit,
+    onGeneratePlan: () -> Unit,
+    onOpenPaywall: () -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(
+            onClick = onPickPhotos,
+            modifier = Modifier.testTag("btn_pick_room_photos"),
+        ) {
+            Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                if (photoCount == 0) {
+                    stringResource(R.string.action_add_room_photos)
                 } else {
-                    Button(
-                        onClick = onOpenPaywall,
-                        modifier = Modifier.testTag("btn_unlock_ai_pro"),
-                    ) {
-                        Text(stringResource(R.string.action_unlock_ai_pro))
-                    }
+                    stringResource(R.string.label_photos_count, photoCount)
+                },
+            )
+        }
+
+        if (isProActive) {
+            Button(
+                onClick = onGeneratePlan,
+                enabled = !isGeneratingPlan,
+                modifier = Modifier.testTag("btn_generate_ai_plan"),
+            ) {
+                if (isGeneratingPlan) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.label_analyzing_room))
+                } else {
+                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.action_generate_plan))
                 }
+            }
+        } else {
+            Button(
+                onClick = onOpenPaywall,
+                modifier = Modifier.testTag("btn_unlock_ai_pro"),
+            ) {
+                Text(stringResource(R.string.action_unlock_ai_pro))
             }
         }
     }
