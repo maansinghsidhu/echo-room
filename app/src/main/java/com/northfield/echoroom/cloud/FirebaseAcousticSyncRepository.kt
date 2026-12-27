@@ -114,6 +114,42 @@ class FirebaseAcousticSyncRepository(
         refreshSession()
     }
 
+    suspend fun deleteCloudWorkspaceAndSignOut(): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            if (FirebaseApp.getApps(appContext).isEmpty()) {
+                return@withContext Result.failure(IllegalStateException("Cloud sync is not active in this build."))
+            }
+            val auth = getTenantAuth()
+            val user = auth?.currentUser
+                ?: return@withContext Result.failure(IllegalStateException("No signed-in cloud account found."))
+
+            _accountState.value = _accountState.value.copy(isSyncing = true)
+            runCatching {
+                val db = FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)
+                val userRoot = db.collection("users").document(user.uid)
+                listOf("rooms", "rt60_sweeps", "treatment_plans").forEach { recordKind ->
+                    val docs = userRoot.collection("records").document(recordKind).collection("items").get().await()
+                    docs.documents.forEach { it.reference.delete().await() }
+                }
+                userRoot.collection("ai_history").get().await().documents.forEach { it.reference.delete().await() }
+                userRoot.collection("preferences").document("studio").delete().await()
+                userRoot.delete().await()
+                runCatching { user.delete().await() }.onFailure { auth.signOut() }
+                refreshSession()
+                _accountState.value =
+                    _accountState.value.copy(
+                        isSyncing = false,
+                        statusMessage = "Cloud workspace deleted and signed out.",
+                    )
+            }.onFailure { err ->
+                _accountState.value =
+                    _accountState.value.copy(
+                        isSyncing = false,
+                        statusMessage = "Cloud deletion failed: ${err.message ?: "network error"}",
+                    )
+            }
+        }
+
     suspend fun syncWorkspaceToCloud(
         rooms: List<Pair<RoomDimensions, SpeakerListenerGeometry>>,
         measurements: List<ImpulseMeasurement>,

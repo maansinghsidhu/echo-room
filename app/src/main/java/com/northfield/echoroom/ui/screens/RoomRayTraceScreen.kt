@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.northfield.echoroom.domain.AcousticDspEngine
 import com.northfield.echoroom.domain.ModeType
@@ -295,6 +296,7 @@ private fun DimensionSlider(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FirstReflectionStrikesCard(
     strikes: List<ReflectionStrike>,
@@ -317,14 +319,15 @@ private fun FirstReflectionStrikesCard(
                 )
             } else {
                 priorityStrikes.forEach { strike ->
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
                             text = "${strike.sourceLabel} → ${strike.wallLabel}",
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.padding(end = 8.dp),
                         )
                         Text(
                             text = "(${formatDim(strike.strikeXFt, metric)}, ${formatDim(strike.strikeYFt, metric)}) " +
@@ -356,8 +359,15 @@ private fun StandingWaveModesCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Standing-Wave Modes (< 300 Hz)", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Standing-Wave Modes (< 300 Hz)",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text("Modal Grade $modalGrade", style = MonoTabularStyle, color = MaterialTheme.colorScheme.secondary)
             }
             FlowRow(

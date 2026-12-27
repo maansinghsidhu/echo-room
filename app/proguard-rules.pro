@@ -3,16 +3,21 @@
 -keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
 
 # Kotlinx Serialization
+-keep @kotlinx.serialization.Serializable class com.northfield.echoroom.** { *; }
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;
 }
 -keepclasseswithmembers class * {
     kotlinx.serialization.KSerializer serializer(...);
 }
+-keepclassmembers class com.northfield.echoroom.**$Companion {
+    kotlinx.serialization.KSerializer serializer(...);
+}
 -keep,includedescriptorclasses class com.northfield.echoroom.**$$serializer { *; }
 -keepclassmembers class com.northfield.echoroom.** {
     *** Companion;
 }
+-keep enum com.northfield.echoroom.domain.** { *; }
 
 # Room entities and database
 -keep class * extends androidx.room.RoomDatabase

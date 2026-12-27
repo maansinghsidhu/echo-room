@@ -38,23 +38,26 @@ object AcousticPdfReportWriter {
         val file = File(outDir, "EchoRoom_Report_$safeName.pdf")
 
         val doc = PdfDocument()
-        val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
-        val page = doc.startPage(pageInfo)
-        val canvas = page.canvas
+        try {
+            val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
+            val page = doc.startPage(pageInfo)
+            val canvas = page.canvas
 
-        drawHeader(canvas, room, measurement)
-        var cursorY = 128f
-        if (measurement != null) {
-            cursorY = drawOctaveChartAndTable(canvas, measurement, cursorY)
-        }
-        cursorY = drawReflectionAndModes(canvas, strikes, modes, cursorY + 14f)
-        if (plan != null && cursorY < 760f) {
-            drawTreatmentSummary(canvas, plan, cursorY + 12f)
-        }
+            drawHeader(canvas, room, measurement)
+            var cursorY = 128f
+            if (measurement != null) {
+                cursorY = drawOctaveChartAndTable(canvas, measurement, cursorY)
+            }
+            cursorY = drawReflectionAndModes(canvas, strikes, modes, cursorY + 14f)
+            if (plan != null && cursorY < 760f) {
+                drawTreatmentSummary(canvas, plan, cursorY + 12f)
+            }
 
-        doc.finishPage(page)
-        FileOutputStream(file).use { doc.writeTo(it) }
-        doc.close()
+            doc.finishPage(page)
+            FileOutputStream(file).use { doc.writeTo(it) }
+        } finally {
+            doc.close()
+        }
         return file
     }
 

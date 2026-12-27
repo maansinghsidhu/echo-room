@@ -1,0 +1,32 @@
+appId: com.northfield.echoroom
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "btn_import_cal"
+- assertVisible:
+    id: "btn_share_sweep_wav"
+- tapOn:
+    id: "nav_studio"
+- scrollUntilVisible:
+    element:
+      id: "switch_test_pro_preview"
+    direction: DOWN
+- tapOn:
+    id: "switch_test_pro_preview"
+- tapOn:
+    id: "nav_treatment"
+- extendedWaitUntil:
+    visible:
+      id: "btn_generate_ai_plan"
+    timeout: 8000
+- tapOn:
+    id: "btn_generate_ai_plan"
+- extendedWaitUntil:
+    visible: "Front Corner Broadband Bass Traps"
+    timeout: 12000
+- scrollUntilVisible:
+    element: "Front Corner Broadband Bass Traps"
+    direction: DOWN
+- assertVisible: "Front Corner Broadband Bass Traps"
+- takeScreenshot: "03-ai-treatment-and-pro"

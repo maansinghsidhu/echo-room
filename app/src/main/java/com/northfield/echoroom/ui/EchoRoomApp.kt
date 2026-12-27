@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -78,10 +79,11 @@ fun EchoRoomApp(
     onGoogleSignIn: (Activity) -> Unit,
     onSignOut: () -> Unit,
     onCloudSync: () -> Unit,
+    onDeleteCloudData: () -> Unit,
     onDismissBanner: () -> Unit,
 ) {
     var activeTab by rememberSaveable { mutableStateOf(initialTab) }
-    var showPaywall by remember { mutableStateOf(false) }
+    var showPaywall by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.statusBanner) {
@@ -131,6 +133,7 @@ fun EchoRoomApp(
                 onGoogleSignIn = onGoogleSignIn,
                 onSignOut = onSignOut,
                 onCloudSync = onCloudSync,
+                onDeleteCloudData = onDeleteCloudData,
                 onOpenPaywall = { showPaywall = true },
             )
 
@@ -179,6 +182,7 @@ private fun EchoRoomTabBody(
     onGoogleSignIn: (Activity) -> Unit,
     onSignOut: () -> Unit,
     onCloudSync: () -> Unit,
+    onDeleteCloudData: () -> Unit,
     onOpenPaywall: () -> Unit,
 ) {
     when (activeTab) {
@@ -229,6 +233,7 @@ private fun EchoRoomTabBody(
                 onGoogleSignIn = { if (activity != null) onGoogleSignIn(activity) },
                 onSignOut = onSignOut,
                 onCloudSync = onCloudSync,
+                onDeleteCloudData = onDeleteCloudData,
                 modifier = modifier,
             )
     }
@@ -241,6 +246,7 @@ private fun EchoRoomTopBar(
     activeTab: EchoRoomTab,
     onSelect: (EchoRoomTab) -> Unit,
 ) {
+    val compactTopBar = LocalConfiguration.current.fontScale <= 1.25f
     TopAppBar(
         title = {
             Column {
@@ -259,7 +265,11 @@ private fun EchoRoomTopBar(
                 )
             }
         },
-        actions = { DualViewSwitcher(activeTab = activeTab, onSelect = onSelect) },
+        actions = {
+            if (compactTopBar) {
+                DualViewSwitcher(activeTab = activeTab, onSelect = onSelect)
+            }
+        },
     )
 }
 
@@ -274,7 +284,13 @@ private fun EchoRoomBottomBar(
                 selected = activeTab == tab,
                 onClick = { onSelect(tab) },
                 icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label, maxLines = 1) },
+                label = {
+                    Text(
+                        text = tab.label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 modifier = Modifier.testTag(tab.tag),
             )
         }

@@ -1,0 +1,20 @@
+appId: com.northfield.echoroom
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "nav_raytrace"
+- tapOn:
+    id: "nav_raytrace"
+- assertVisible:
+    id: "canvas_room_raytrace"
+- assertVisible: "2D Mirror-Image Ray-Trace"
+- scrollUntilVisible:
+    element: "First-Reflection Wall Strike Coordinates"
+    direction: DOWN
+- assertVisible: "First-Reflection Wall Strike Coordinates"
+- scrollUntilVisible:
+    element: "Standing-Wave Modes"
+    direction: DOWN
+- assertVisible: "Standing-Wave Modes"
+- takeScreenshot: "02-room-reflection-raytrace"

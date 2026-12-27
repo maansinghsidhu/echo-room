@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,7 +68,8 @@ fun ImpulseDecayScreen(
     onDeleteMeasurement: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var pendingDelete by remember { mutableStateOf<ImpulseMeasurement?>(null) }
+    var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingDelete = pendingDeleteId?.let { id -> state.measurements.firstOrNull { it.id == id } }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -119,7 +121,7 @@ fun ImpulseDecayScreen(
             items(state.measurements, key = { it.id }) { measurement ->
                 MeasurementHistoryRow(
                     measurement = measurement,
-                    onDeleteClick = { pendingDelete = measurement },
+                    onDeleteClick = { pendingDeleteId = measurement.id },
                 )
             }
         }
@@ -127,7 +129,7 @@ fun ImpulseDecayScreen(
 
     pendingDelete?.let { target ->
         AlertDialog(
-            onDismissRequest = { pendingDelete = null },
+            onDismissRequest = { pendingDeleteId = null },
             title = { Text("Delete Measurement?") },
             text = {
                 Text("Remove \"${target.sourceLabel}\" (${fmt2(target.averageRt60Seconds)}s RT60) from history?")
@@ -136,14 +138,14 @@ fun ImpulseDecayScreen(
                 TextButton(
                     onClick = {
                         onDeleteMeasurement(target.id)
-                        pendingDelete = null
+                        pendingDeleteId = null
                     },
                 ) {
                     Text("Delete")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
+                TextButton(onClick = { pendingDeleteId = null }) {
                     Text("Cancel")
                 }
             },
@@ -402,9 +404,10 @@ private fun OctaveAndSchroederCard(
                 )
                 SchroederDecayCurveCanvas(curveDb = selectedBand.schroederCurveDb)
 
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     MetricPill("RT60", "${fmt2(selectedBand.rt60Seconds)}s")
                     MetricPill("EDT", "${fmt2(selectedBand.edtSeconds)}s")

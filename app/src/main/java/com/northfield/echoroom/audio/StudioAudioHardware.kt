@@ -132,14 +132,20 @@ object StudioAudioHardware {
             }
         }
 
-        return if (timedOut) {
-            AudioCaptureResult.Failure(
-                "No clap transient within 5s. Clap near mic or run Studio Reference Impulse.",
-            )
-        } else {
-            val captured = tracker.ringBuffer.copyOf(tracker.writePos.coerceAtLeast(2048))
-            val peakDb = (20f * log10(tracker.maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
-            AudioCaptureResult.Success(captured, config.usedUnprocessed, peakDb)
+        return when {
+            timedOut ->
+                AudioCaptureResult.Failure(
+                    "No clap transient within 5s. Clap near mic or run Studio Reference Impulse.",
+                )
+            !tracker.triggered || tracker.writePos < 2048 ->
+                AudioCaptureResult.Failure(
+                    "Microphone stream ended before a clap impulse was captured.",
+                )
+            else -> {
+                val captured = tracker.ringBuffer.copyOf(tracker.writePos)
+                val peakDb = (20f * log10(tracker.maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
+                AudioCaptureResult.Success(captured, config.usedUnprocessed, peakDb)
+            }
         }
     }
 
@@ -246,6 +252,7 @@ object StudioAudioHardware {
                 val n = recorder.read(readBuf, 0, minOf(readBuf.size, captureTarget - pos))
                 if (n <= 0) {
                     active = false
+                    playJob.cancel()
                 } else {
                     val framePeak = copyNormalizedFrame(readBuf, n, captured, pos)
                     pos += n
@@ -255,9 +262,13 @@ object StudioAudioHardware {
             }
             playJob.join()
 
-            val ir = AcousticDspEngine.deconvolveRecordedSweep(captured.copyOf(pos), config.sampleRate)
-            val peakDb = (20f * log10(maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
-            AudioCaptureResult.Success(ir, config.usedUnprocessed, peakDb)
+            if (pos < config.sampleRate / 2) {
+                AudioCaptureResult.Failure("Sweep capture ended early with insufficient audio samples.")
+            } else {
+                val ir = AcousticDspEngine.deconvolveRecordedSweep(captured.copyOf(pos), config.sampleRate)
+                val peakDb = (20f * log10(maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
+                AudioCaptureResult.Success(ir, config.usedUnprocessed, peakDb)
+            }
         }
 
     private fun copyNormalizedFrame(
