@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">Tangkap RT60</string>
+    <string name="shortcut_capture_long">Tangkap Impuls Ruangan RT60</string>
+    <string name="shortcut_raytrace_short">Pelacakan Sinar</string>
+    <string name="shortcut_raytrace_long">Peta Refleksi Ruangan 2D</string>
+    <string name="tab_decay">Peluruhan</string>
+    <string name="tab_raytrace">Pelacakan Sinar</string>
+    <string name="tab_treatment">Rencana AI</string>
+    <string name="tab_studio">Studio</string>
+    <string name="action_capture_clap">Tangkap RT60 Tepukan</string>
+    <string name="action_capture_sweep">Sapuan Sinus Log</string>
+    <string name="action_demo_impulse">Impuls Referensi Studio</string>
+    <string name="action_import_cal">Impor Mic .cal</string>
+    <string name="action_share_sweep_wav">Bagikan WAV Sapuan</string>
+    <string name="action_export_csv">Ekspor CSV</string>
+    <string name="action_export_pdf">Ekspor PDF Bermerek</string>
+    <string name="action_share_brief">Bagikan Ringkasan (Gratis)</string>
+    <string name="action_generate_plan">Buat Rencana Panel</string>
+    <string name="action_upgrade_pro">Tingkatkan ke EchoRoom Pro</string>
+    <string name="action_restore_purchases">Pulihkan Pembelian</string>
+    <string name="action_google_signin">Masuk dengan Google</string>
+    <string name="action_sync_cloud">Sinkronkan Ruang Kerja</string>
+    <string name="label_raytrace_title">Pelacakan Sinar Cermin 2D</string>
+    <string name="label_modes_title">Mode Gelombang Berdiri</string>
+    <string name="label_first_reflections">Koordinat Tumbukan Dinding Refleksi Pertama</string>
+    <string name="label_ai_planner">Perencana Akustik Foto Ruangan AI</string>
+    <string name="label_unprocessed_mic">Pilih Sumber Mikrofon RAW (UNPROCESSED)</string>
+    <string name="label_metric_units">Satuan Metrik (Meter)</string>
+    <string name="label_dynamic_color">Warna Dinamis Material You</string>
+    <string name="label_preview_pro">Uji Pratinjau Pro (QA Offline)</string>
+    <string name="label_room_profiles">Profil Ruangan Studio</string>
+    <string name="label_empty_impulse">Siap untuk Impuls Akustik Pertama</string>
+</resources>

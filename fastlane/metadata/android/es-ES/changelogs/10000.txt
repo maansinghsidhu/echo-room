@@ -1,0 +1,1 @@
+Versión inicial de EchoRoom: analizador RT60 offline, mapa de reflexión y planificador de salas con IA.

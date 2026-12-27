@@ -1,0 +1,12 @@
+EchoRoom ist eine professionelle, offline-fähige Raumakustik- und RT60-Nachhallanalyse-Suite für Tontechniker und Studio-Designer.
+
+Hauptmerkmale:
+- Offline 63 Hz - 8 kHz RT60 Analyzer: Berechnet EDT, T20, T30 und Oktavbänder mittels Klatsch-Impulsen oder Sinus-Sweeps.
+- RAW UNPROCESSED Mikrofon-Bypass: Umgeht OS-Rauschunterdrückung und AGC für präzise Messungen.
+- Externe Messmikrofon-Unterstützung: Importiert .cal/.txt Kalibrierungsdateien über SAF.
+- 2D Spiegelbild-Ray-Trace: Interaktive Reflexionskarte für Erstreflexionspunkte und axiale Moden.
+- Pro Gemini 2.5 Flash Raumplaner: KI-gestützter Akustikplaner mit PDF-Export und Cloud-Sync.
+
+Monetisierung:
+- Kostenlose Stufe: 100% Offline-RT60-Analyzer, 2D-Solver und RAW-Modus ohne Werbung.
+- Pro-Stufe: $5.99/Mo, $34.99/Jahr oder $69.99 Lebenszeit-Freischaltung für KI, PDF und Cloud.

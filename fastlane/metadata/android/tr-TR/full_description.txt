@@ -1,0 +1,12 @@
+EchoRoom, ses mühendisleri ve stüdyo tasarımcıları için profesyonel, çevrimdışı çalışabilen bir oda akustiği ve RT60 yankı analiz paketidir.
+
+Temel Özellikler:
+- Çevrimdışı 63 Hz - 8 kHz RT60 Analizörü: El çırpma impulsları veya logaritmik sinüs sweep\'leri kullanarak EDT, T20, T30 ve oktav bantlarını hesaplar.
+- UNPROCESSED RAW Mikrofon Bypass: Hassas akustik ölçümler için işletim sisteminin otomatik kazanç kontrolünü (AGC) devre dışı bırakır.
+- Harici Ölçüm Mikrofonu Desteği: SAF aracılığıyla .cal ve .txt kalibrasyon dosyalarını içe aktarın.
+- 2D Ayna Görüntüsü Işın İzleme: İlk yansıma duvar koordinatlarını ve duran dalga modlarını hesaplayan interaktif oda haritası.
+- Pro Gemini 2.5 Flash Oda Planlayıcısı: Markalı PDF dışa aktarma ve bulut senkronizasyonuna sahip çok modlu yapay zeka akustik panel planlayıcısı.
+
+Para Kazanma:
+- Ücretsiz Sürüm: %100 çevrimdışı RT60 analizörü, 2D çözücü ve reklamsız RAW mikrofon modu.
+- Pro Sürüm: Yapay zeka planlayıcısı, PDF ve bulut için aylık $5.99, yıllık $34.99 veya ömür boyu $69.99.

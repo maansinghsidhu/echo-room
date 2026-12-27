@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">التقاط RT60</string>
+    <string name="shortcut_capture_long">التقاط نبض الغرفة RT60</string>
+    <string name="shortcut_raytrace_short">تتبع الأشعة</string>
+    <string name="shortcut_raytrace_long">خريطة انعكاس الغرفة ثنائية الأبعاد</string>
+    <string name="tab_decay">الاضمحلال</string>
+    <string name="tab_raytrace">تتبع الأشعة</string>
+    <string name="tab_treatment">خطة الذكاء الاصطناعي</string>
+    <string name="tab_studio">الاستوديو</string>
+    <string name="action_capture_clap">التقاط RT60 بالتصفيق</string>
+    <string name="action_capture_sweep">مسح جيب اللوغاريتمي</string>
+    <string name="action_demo_impulse">نبض مرجعي للاستوديو</string>
+    <string name="action_import_cal">استيراد معايرة الميكروفون .cal</string>
+    <string name="action_share_sweep_wav">مشاركة ملف WAV للمسح</string>
+    <string name="action_export_csv">تصدير CSV</string>
+    <string name="action_export_pdf">تصدير PDF مع العلامة التجارية</string>
+    <string name="action_share_brief">مشاركة الملخص (مجاني)</string>
+    <string name="action_generate_plan">إنشاء خطة الألواح الصوتية</string>
+    <string name="action_upgrade_pro">الترقية إلى EchoRoom Pro</string>
+    <string name="action_restore_purchases">استعادة المشتريات</string>
+    <string name="action_google_signin">تسجيل الدخول باستخدام Google</string>
+    <string name="action_sync_cloud">مزامنة مساحة العمل</string>
+    <string name="label_raytrace_title">تتبع الأشعة المرآوية ثنائية الأبعاد</string>
+    <string name="label_modes_title">أماكن الأطوار الموجية الثابتة</string>
+    <string name="label_first_reflections">إحداثيات اصطدام الانعكاس الأول للجدار</string>
+    <string name="label_ai_planner">مخطط صوتيات صور الغرفة بالذكاء الاصطناعي</string>
+    <string name="label_unprocessed_mic">تفضيل مصدر الميكروفون الخام (UNPROCESSED)</string>
+    <string name="label_metric_units">الوحدات المترية (أمتار)</string>
+    <string name="label_dynamic_color">لون Material You الديناميكي</string>
+    <string name="label_preview_pro">اختبار معاينة Pro (فحص بدون إنترنت)</string>
+    <string name="label_room_profiles">ملفات تعريف غرف الاستوديو</string>
+    <string name="label_empty_impulse">جاهز للنبض الصوتي الأول</string>
+</resources>

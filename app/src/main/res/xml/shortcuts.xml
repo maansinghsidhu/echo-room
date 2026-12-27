@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_echoroom_foreground"
+        android:shortcutId="capture_rt60"
+        android:shortcutLongLabel="@string/shortcut_capture_long"
+        android:shortcutShortLabel="@string/shortcut_capture_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.northfield.echoroom.MainActivity"
+            android:targetPackage="com.northfield.echoroom">
+            <extra
+                android:name="echoroom_tab"
+                android:value="decay" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_echoroom_foreground"
+        android:shortcutId="room_raytrace"
+        android:shortcutLongLabel="@string/shortcut_raytrace_long"
+        android:shortcutShortLabel="@string/shortcut_raytrace_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.northfield.echoroom.MainActivity"
+            android:targetPackage="com.northfield.echoroom">
+            <extra
+                android:name="echoroom_tab"
+                android:value="raytrace" />
+        </intent>
+    </shortcut>
+</shortcuts>

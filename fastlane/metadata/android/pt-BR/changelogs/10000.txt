@@ -1,0 +1,1 @@
+Versão inicial do EchoRoom: analisador RT60 offline, mapa de reflexão e planejador de estúdio com IA.

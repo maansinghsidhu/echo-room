@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchoRoom</string>
+    <string name="widget_name">EchoRoom Studio RT60</string>
+    <string name="shortcut_capture_short">Capture RT60</string>
+    <string name="shortcut_capture_long">Capture Room Impulse RT60</string>
+    <string name="shortcut_raytrace_short">Ray-Trace</string>
+    <string name="shortcut_raytrace_long">2D Room Reflection Map</string>
+    <string name="tab_decay">Decay</string>
+    <string name="tab_raytrace">Ray-Trace</string>
+    <string name="tab_treatment">AI Plan</string>
+    <string name="tab_studio">Studio</string>
+    <string name="action_capture_clap">Capture Clap RT60</string>
+    <string name="action_capture_sweep">Log-Sine Sweep</string>
+    <string name="action_demo_impulse">Studio Reference Impulse</string>
+    <string name="action_import_cal">Import .cal Mic</string>
+    <string name="action_share_sweep_wav">Share Sweep WAV</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_export_pdf">Export Branded PDF</string>
+    <string name="action_share_brief">Share Mode Brief (Free)</string>
+    <string name="action_generate_plan">Generate Panel Plan</string>
+    <string name="action_upgrade_pro">Upgrade to EchoRoom Pro</string>
+    <string name="action_restore_purchases">Restore Purchases</string>
+    <string name="action_google_signin">Sign In with Google</string>
+    <string name="action_sync_cloud">Sync Workspace</string>
+    <string name="label_raytrace_title">2D Mirror-Image Ray-Trace</string>
+    <string name="label_modes_title">Standing-Wave Modes</string>
+    <string name="label_first_reflections">First-Reflection Wall Strike Coordinates</string>
+    <string name="label_ai_planner">AI Room-Photo Acoustic Planner</string>
+    <string name="label_unprocessed_mic">Prefer UNPROCESSED Raw Mic Source</string>
+    <string name="label_metric_units">Metric Units (Meters)</string>
+    <string name="label_dynamic_color">Material You Dynamic Color</string>
+    <string name="label_preview_pro">Test Pro Preview (Offline QA)</string>
+    <string name="label_room_profiles">Studio Room Profiles</string>
+    <string name="label_empty_impulse">Ready for First Acoustic Impulse</string>
+</resources>
