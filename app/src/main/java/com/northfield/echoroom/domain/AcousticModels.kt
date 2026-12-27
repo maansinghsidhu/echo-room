@@ -2,6 +2,7 @@ package com.northfield.echoroom.domain
 
 import kotlinx.serialization.Serializable
 
+@Serializable
 enum class OctaveBand(val centerHz: Int, val label: String) {
     HZ_63(63, "63"),
     HZ_125(125, "125"),
@@ -13,6 +14,7 @@ enum class OctaveBand(val centerHz: Int, val label: String) {
     HZ_8000(8000, "8k"),
 }
 
+@Serializable
 enum class RoomPurpose(
     val displayName: String,
     val targetMinRt60: Float,
@@ -24,6 +26,7 @@ enum class RoomPurpose(
     HOME_THEATER("Home Theater", 0.30f, 0.50f),
 }
 
+@Serializable
 enum class ModeType {
     AXIAL,
     TANGENTIAL,

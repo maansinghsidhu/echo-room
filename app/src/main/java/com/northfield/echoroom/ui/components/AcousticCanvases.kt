@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,18 +52,21 @@ fun OctaveTargetBandChart(
 ) {
     val textMeasurer = rememberTextMeasurer()
     val scheme = MaterialTheme.colorScheme
+    val fontScale = LocalConfiguration.current.fontScale.coerceIn(1f, 1.5f)
     val monoLabelStyle = MaterialTheme.typography.labelSmall.copy(color = scheme.onSurfaceVariant, fontSize = 10.sp)
 
     Canvas(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(176.dp)
+                .height((176f * fontScale).dp)
                 .semantics { contentDescription = "Octave-band RT60 bar chart with target acoustic corridor" },
     ) {
         if (bandMetrics.isEmpty()) return@Canvas
-        val padTop = 18.dp.toPx()
-        val padBottom = 26.dp.toPx()
+        val sampleMeasure = textMeasurer.measure("8.88", monoLabelStyle)
+        val labelH = sampleMeasure.size.height.toFloat()
+        val padTop = (labelH + 6.dp.toPx()).coerceAtLeast(18.dp.toPx())
+        val padBottom = (labelH + 10.dp.toPx()).coerceAtLeast(26.dp.toPx())
         val chartH = (size.height - padTop - padBottom).coerceAtLeast(24f)
         val maxScale = (maxOf(1.2f, bandMetrics.maxOf { it.rt60Seconds } * 1.15f)).coerceAtMost(2.5f)
 
@@ -113,14 +117,14 @@ fun OctaveTargetBandChart(
                 text = String.format(Locale.US, "%.2f", band.rt60Seconds),
                 style = monoLabelStyle.copy(color = if (isSelected) scheme.onSurface else scheme.onSurfaceVariant),
                 centerX = x + barW / 2f,
-                topY = (y - 15.dp.toPx()).coerceAtLeast(0f),
+                topY = (y - labelH - 2.dp.toPx()).coerceAtLeast(0f),
             )
             drawCenteredText(
                 textMeasurer = textMeasurer,
                 text = band.band.label,
                 style = monoLabelStyle,
                 centerX = x + barW / 2f,
-                topY = size.height - 18.dp.toPx(),
+                topY = size.height - labelH - 2.dp.toPx(),
             )
         }
     }
@@ -132,6 +136,7 @@ fun SchroederDecayCurveCanvas(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val fontScale = LocalConfiguration.current.fontScale.coerceIn(1f, 1.5f)
     val textMeasurer = rememberTextMeasurer()
     val axisStyle = MaterialTheme.typography.labelSmall.copy(color = scheme.onSurfaceVariant, fontSize = 10.sp)
 
@@ -139,14 +144,15 @@ fun SchroederDecayCurveCanvas(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(132.dp)
+                .height((132f * fontScale).dp)
                 .semantics { contentDescription = "Schroeder backward integration energy decay curve" },
     ) {
         if (curveDb.size < 2) return@Canvas
-        val padLeft = 34.dp.toPx()
+        val sampleAxis = textMeasurer.measure("-60", axisStyle)
+        val padLeft = (sampleAxis.size.width + 8.dp.toPx()).coerceAtLeast(34.dp.toPx())
         val padRight = 10.dp.toPx()
         val padTop = 10.dp.toPx()
-        val padBot = 16.dp.toPx()
+        val padBot = (sampleAxis.size.height / 2f + 8.dp.toPx()).coerceAtLeast(16.dp.toPx())
         val plotW = (size.width - padLeft - padRight).coerceAtLeast(24f)
         val plotH = (size.height - padTop - padBot).coerceAtLeast(24f)
 

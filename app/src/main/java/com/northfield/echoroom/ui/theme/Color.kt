@@ -5,7 +5,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 // Nordic Birch & Acoustic Felt Studio Blueprint Palette (>= 4.5:1 WCAG AA verified)
-val TerracottaPrimaryLight = Color(0xFFB94422)
+val TerracottaPrimaryLight = Color(0xFFB03E1C)
 val TerracottaRayAccent = Color(0xFFD95D39)
 val TerracottaContainerLight = Color(0xFFFADCD2)
 val OnTerracottaContainerLight = Color(0xFF5C1B09)

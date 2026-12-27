@@ -1,0 +1,25 @@
+appId: com.northfield.echoroom
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "btn_demo_impulse"
+- assertVisible:
+    id: "btn_import_cal"
+- tapOn:
+    id: "btn_demo_impulse"
+- extendedWaitUntil:
+    visible:
+      id: "txt_avg_rt60"
+    timeout: 12000
+- assertVisible:
+    id: "card_rt60_analysis"
+- scrollUntilVisible:
+    element: "1kHz"
+    direction: DOWN
+- tapOn: "1kHz"
+- scrollUntilVisible:
+    element: ".*Schroeder Backward Integration.*"
+    direction: DOWN
+- assertVisible: ".*Schroeder Backward Integration.*"
+- takeScreenshot: "01-impulse-rt60-capture"

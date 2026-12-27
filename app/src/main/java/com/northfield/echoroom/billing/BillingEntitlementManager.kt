@@ -156,14 +156,18 @@ class BillingEntitlementManager(
 
     override fun restorePurchases() {
         val client = billingClient
-        if (client == null || !client.isReady) {
-            _state.update {
-                it.copy(statusMessage = "Google Play Store connection unavailable offline.")
+        when {
+            client == null ->
+                _state.update { it.copy(statusMessage = "Google Play Store connection unavailable offline.") }
+            !client.isReady -> {
+                _state.update { it.copy(isBusy = true, statusMessage = "Connecting to Google Play Store...") }
+                connectAndQuery(client)
             }
-            return
+            else -> {
+                _state.update { it.copy(isBusy = true, statusMessage = "Checking Play Store purchases...") }
+                queryActivePurchases(client, fromRestore = true)
+            }
         }
-        _state.update { it.copy(isBusy = true, statusMessage = "Checking Play Store purchases...") }
-        queryActivePurchases(client, fromRestore = true)
     }
 
     override fun launchPurchase(
@@ -175,8 +179,7 @@ class BillingEntitlementManager(
         if (client == null || !client.isReady || details == null) {
             _state.update {
                 it.copy(
-                    statusMessage =
-                        "Play Billing catalog offline. Enable Test Pro Preview in Settings to evaluate Pro.",
+                    statusMessage = "Play Billing catalog unavailable offline. Please check Play Store connection.",
                 )
             }
             return
@@ -210,6 +213,7 @@ class BillingEntitlementManager(
     }
 
     override fun setPreviewPro(enabled: Boolean) {
+        if (!BuildConfig.DEBUG && BuildConfig.BILLING_ENABLED) return
         _state.update { current ->
             current.copy(
                 isPreviewPro = enabled,
@@ -315,16 +319,27 @@ class BillingEntitlementManager(
         client.queryPurchasesAsync(
             QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(),
         ) { subRes, subPurchases ->
-            if (subRes.responseCode == BillingClient.BillingResponseCode.OK) {
+            val subOk = subRes.responseCode == BillingClient.BillingResponseCode.OK
+            if (subOk) {
                 collected += subPurchases
             }
             client.queryPurchasesAsync(
                 QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(),
             ) { inAppRes, inAppPurchases ->
-                if (inAppRes.responseCode == BillingClient.BillingResponseCode.OK) {
+                val inAppOk = inAppRes.responseCode == BillingClient.BillingResponseCode.OK
+                if (inAppOk) {
                     collected += inAppPurchases
                 }
-                handlePurchases(collected, fromRestore = fromRestore)
+                if (!subOk && !inAppOk) {
+                    _state.update {
+                        it.copy(
+                            isBusy = false,
+                            statusMessage = "Unable to verify Play Store purchases right now. Preserving cached tier.",
+                        )
+                    }
+                } else {
+                    handlePurchases(collected, fromRestore = fromRestore)
+                }
             }
         }
     }

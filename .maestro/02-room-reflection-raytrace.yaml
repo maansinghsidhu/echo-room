@@ -1,0 +1,27 @@
+appId: com.northfield.echoroom
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "nav_raytrace"
+- tapOn:
+    id: "nav_raytrace"
+- assertVisible:
+    id: "canvas_room_raytrace"
+- assertVisible: "2D Mirror-Image Ray-Trace"
+- scrollUntilVisible:
+    element:
+      id: "card_first_reflections"
+    direction: DOWN
+    speed: 65
+- assertVisible:
+    id: "card_first_reflections"
+- scrollUntilVisible:
+    element:
+      id: "card_standing_modes"
+    direction: DOWN
+    speed: 65
+    timeout: 30000
+- assertVisible:
+    id: "card_standing_modes"
+- takeScreenshot: "02-room-reflection-raytrace"

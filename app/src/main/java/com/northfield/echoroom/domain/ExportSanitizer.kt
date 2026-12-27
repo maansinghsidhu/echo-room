@@ -7,8 +7,9 @@ object ExportSanitizer {
 
     fun sanitizeCsvCell(raw: String): String {
         val cleaned = raw.replace("\"", "\"\"")
+        val firstNonSpace = cleaned.trimStart().firstOrNull()
         val neutralized =
-            if (cleaned.isNotEmpty() && cleaned[0] in FORMULA_PREFIXES) {
+            if (firstNonSpace != null && firstNonSpace in FORMULA_PREFIXES) {
                 "'$cleaned"
             } else {
                 cleaned
@@ -17,6 +18,7 @@ object ExportSanitizer {
             neutralized.contains(',') ||
                 neutralized.contains('"') ||
                 neutralized.contains('\n') ||
+                neutralized.contains('\r') ||
                 neutralized != cleaned
         return if (needsQuoting) "\"$neutralized\"" else neutralized
     }

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CloudSync
@@ -34,12 +36,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.echoroom.BuildConfig
 import com.northfield.echoroom.billing.EntitlementState
 import com.northfield.echoroom.billing.ProPlanTier
 import com.northfield.echoroom.billing.ProProductUi
@@ -63,9 +67,10 @@ fun StudioSettingsScreen(
     onGoogleSignIn: () -> Unit,
     onSignOut: () -> Unit,
     onCloudSync: () -> Unit,
+    onDeleteCloudData: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showCreateRoomDialog by remember { mutableStateOf(false) }
+    var showCreateRoomDialog by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("list_studio"),
@@ -105,6 +110,7 @@ fun StudioSettingsScreen(
                 onGoogleSignIn = onGoogleSignIn,
                 onSignOut = onSignOut,
                 onCloudSync = onCloudSync,
+                onDeleteCloudData = onDeleteCloudData,
                 onOpenPaywall = onOpenPaywall,
             )
         }
@@ -140,7 +146,13 @@ private fun RoomProfilesCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Studio Room Profiles", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Studio Room Profiles",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 OutlinedButton(
                     onClick = onShowCreateDialog,
                     modifier = Modifier.testTag("btn_new_room"),
@@ -228,30 +240,43 @@ private fun ProMembershipCard(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Test Pro Preview (Offline QA)",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                    Text(
-                        text = "Evaluate Pro screens & workflows offline without Play billing.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
-                Switch(
-                    checked = entitlement.isPreviewPro,
-                    onCheckedChange = onSetPreviewPro,
-                    modifier = Modifier.testTag("switch_test_pro_preview"),
+            if (BuildConfig.DEBUG || !BuildConfig.BILLING_ENABLED) {
+                TestProPreviewToggleRow(
+                    isPreviewPro = entitlement.isPreviewPro,
+                    onSetPreviewPro = onSetPreviewPro,
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TestProPreviewToggleRow(
+    isPreviewPro: Boolean,
+    onSetPreviewPro: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Test Pro Preview (Offline QA)",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = "Evaluate Pro screens & workflows offline without Play billing.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        Switch(
+            checked = isPreviewPro,
+            onCheckedChange = onSetPreviewPro,
+            modifier = Modifier.testTag("switch_test_pro_preview"),
+        )
     }
 }
 
@@ -328,8 +353,11 @@ private fun CloudSyncCard(
     onGoogleSignIn: () -> Unit,
     onSignOut: () -> Unit,
     onCloudSync: () -> Unit,
+    onDeleteCloudData: () -> Unit,
     onOpenPaywall: () -> Unit,
 ) {
+    var confirmDeleteCloud by rememberSaveable { mutableStateOf(false) }
+
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
@@ -342,7 +370,13 @@ private fun CloudSyncCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("EchoRoom Cloud Sync (Optional)", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "EchoRoom Cloud Sync (Optional)",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Icon(Icons.Outlined.CloudSync, contentDescription = null)
             }
             Text(
@@ -350,37 +384,90 @@ private fun CloudSyncCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (!state.cloudAccount.isSignedIn) {
-                    OutlinedButton(
-                        onClick = onGoogleSignIn,
-                        enabled = state.cloudAccount.isFirebaseConfigured,
-                        modifier = Modifier.testTag("btn_google_signin"),
-                    ) {
-                        Text("Sign In with Google")
-                    }
-                } else {
-                    OutlinedButton(onClick = onSignOut) {
-                        Text("Sign Out")
-                    }
-                }
+            CloudSyncActionsRow(
+                state = state,
+                onGoogleSignIn = onGoogleSignIn,
+                onSignOut = onSignOut,
+                onCloudSync = onCloudSync,
+                onOpenPaywall = onOpenPaywall,
+                onRequestDeleteCloud = { confirmDeleteCloud = true },
+            )
+        }
+    }
 
-                if (state.entitlement.isProActive) {
-                    Button(
-                        onClick = onCloudSync,
-                        enabled = !state.cloudAccount.isSyncing,
-                        modifier = Modifier.testTag("btn_cloud_sync"),
-                    ) {
-                        Text(if (state.cloudAccount.isSyncing) "Syncing..." else "Sync Workspace")
-                    }
-                } else {
-                    OutlinedButton(onClick = onOpenPaywall) {
-                        Text("Cloud Sync (Pro)")
-                    }
+    if (confirmDeleteCloud) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteCloud = false },
+            title = { Text("Delete Cloud Data?") },
+            text = {
+                Text(
+                    "Permanently delete your synced cloud rooms, RT60 sweeps, AI history, " +
+                        "and sign out? Local device data remains untouched.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDeleteCloud = false
+                        onDeleteCloudData()
+                    },
+                ) {
+                    Text("Delete Cloud Data")
                 }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteCloud = false }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CloudSyncActionsRow(
+    state: EchoRoomUiState,
+    onGoogleSignIn: () -> Unit,
+    onSignOut: () -> Unit,
+    onCloudSync: () -> Unit,
+    onOpenPaywall: () -> Unit,
+    onRequestDeleteCloud: () -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (!state.cloudAccount.isSignedIn) {
+            OutlinedButton(
+                onClick = onGoogleSignIn,
+                enabled = state.cloudAccount.isFirebaseConfigured,
+                modifier = Modifier.testTag("btn_google_signin"),
+            ) {
+                Text("Sign In with Google")
+            }
+        } else {
+            OutlinedButton(onClick = onSignOut) {
+                Text("Sign Out")
+            }
+            OutlinedButton(
+                onClick = onRequestDeleteCloud,
+                enabled = !state.cloudAccount.isSyncing,
+                modifier = Modifier.testTag("btn_delete_cloud_data"),
+            ) {
+                Text("Delete Cloud Data & Sign Out")
+            }
+        }
+
+        if (state.entitlement.isProActive) {
+            Button(
+                onClick = onCloudSync,
+                enabled = !state.cloudAccount.isSyncing,
+                modifier = Modifier.testTag("btn_cloud_sync"),
+            ) {
+                Text(if (state.cloudAccount.isSyncing) "Syncing..." else "Sync Workspace")
+            }
+        } else {
+            OutlinedButton(onClick = onOpenPaywall) {
+                Text("Cloud Sync (Pro)")
             }
         }
     }
@@ -420,16 +507,19 @@ private fun CreateRoomDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, Float, Float, Float, RoomPurpose) -> Unit,
 ) {
-    var name by remember { mutableStateOf("Vocal Booth B") }
-    var lengthText by remember { mutableStateOf("12.0") }
-    var widthText by remember { mutableStateOf("10.0") }
-    var heightText by remember { mutableStateOf("8.5") }
+    var name by rememberSaveable { mutableStateOf("Vocal Booth B") }
+    var lengthText by rememberSaveable { mutableStateOf("12.0") }
+    var widthText by rememberSaveable { mutableStateOf("10.0") }
+    var heightText by rememberSaveable { mutableStateOf("8.5") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Create Studio Room") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -488,7 +578,11 @@ fun ProPaywallSheet(
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("EchoRoom Pro Studio", style = MaterialTheme.typography.headlineMedium)
@@ -511,13 +605,15 @@ fun ProPaywallSheet(
                 TextButton(onClick = onRestorePurchases) {
                     Text("Restore Purchases")
                 }
-                TextButton(
-                    onClick = {
-                        onEnablePreviewPro()
-                        onDismiss()
-                    },
-                ) {
-                    Text("Enable Test Preview")
+                if (BuildConfig.DEBUG || !BuildConfig.BILLING_ENABLED) {
+                    TextButton(
+                        onClick = {
+                            onEnablePreviewPro()
+                            onDismiss()
+                        },
+                    ) {
+                        Text("Enable Test Preview")
+                    }
                 }
             }
         }

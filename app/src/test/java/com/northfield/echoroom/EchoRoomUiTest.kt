@@ -20,6 +20,7 @@ import com.northfield.echoroom.cloud.FirebaseTreatmentAiService
 import com.northfield.echoroom.data.local.EchoRoomDatabase
 import com.northfield.echoroom.data.local.UserPreferencesRepository
 import com.northfield.echoroom.ui.EchoRoomApp
+import com.northfield.echoroom.ui.EchoRoomStorage
 import com.northfield.echoroom.ui.EchoRoomViewModel
 import org.junit.Rule
 import org.junit.Test
@@ -37,8 +38,7 @@ class EchoRoomUiTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         return EchoRoomViewModel(
             appContext = app,
-            database = EchoRoomDatabase.getInstance(app),
-            prefsRepo = UserPreferencesRepository(app),
+            storage = EchoRoomStorage(EchoRoomDatabase.getInstance(app), UserPreferencesRepository(app)),
             billingController = BillingEntitlementManager(app),
             syncRepo = FirebaseAcousticSyncRepository(app),
             aiService = FirebaseTreatmentAiService(app),
@@ -80,6 +80,7 @@ class EchoRoomUiTest {
                 onGoogleSignIn = {},
                 onSignOut = {},
                 onCloudSync = {},
+                onDeleteCloudData = {},
                 onDismissBanner = vm::dismissBanner,
             )
         }

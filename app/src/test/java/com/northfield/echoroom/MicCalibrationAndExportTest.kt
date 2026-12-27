@@ -46,6 +46,8 @@ class MicCalibrationAndExportTest {
         assertEquals("\"'+SUM(A1:A2)\"", ExportSanitizer.sanitizeCsvCell("+SUM(A1:A2)"))
         assertEquals("\"'-1+1\"", ExportSanitizer.sanitizeCsvCell("-1+1"))
         assertEquals("\"'@IMPORTXML\"", ExportSanitizer.sanitizeCsvCell("@IMPORTXML"))
+        assertEquals("\"' =SUM(1,2)\"", ExportSanitizer.sanitizeCsvCell(" =SUM(1,2)"))
+        assertEquals("\"row1\rrow2\"", ExportSanitizer.sanitizeCsvCell("row1\rrow2"))
 
         val room = RoomDimensions(name = "=MaliciousRoom")
         val bands = AcousticDspEngine.analyzeImpulseResponse(AcousticDspEngine.synthesizeStudioImpulse(room))

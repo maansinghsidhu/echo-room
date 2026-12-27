@@ -3,9 +3,13 @@ package com.northfield.echoroom.ui
 import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
+import com.northfield.echoroom.BuildConfig
 import com.northfield.echoroom.audio.AudioCaptureResult
 import com.northfield.echoroom.audio.StudioAudioHardware
 import com.northfield.echoroom.billing.BillingController
@@ -79,16 +83,28 @@ private data class RuntimeTransientState(
     val statusBanner: String? = null,
 )
 
+data class EchoRoomStorage(
+    val database: EchoRoomDatabase,
+    val prefsRepo: UserPreferencesRepository,
+)
+
 class EchoRoomViewModel(
     private val appContext: Context,
-    private val database: EchoRoomDatabase,
-    private val prefsRepo: UserPreferencesRepository,
+    storage: EchoRoomStorage,
     private val billingController: BillingController,
     private val syncRepo: FirebaseAcousticSyncRepository,
     private val aiService: FirebaseTreatmentAiService,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
+    private val database = storage.database
+    private val prefsRepo = storage.prefsRepo
     private val json: Json = Json { ignoreUnknownKeys = true }
-    private val transientState = MutableStateFlow(RuntimeTransientState())
+    private val transientState =
+        MutableStateFlow(
+            RuntimeTransientState(
+                selectedBandIndex = savedStateHandle["selected_band_index"] ?: 3,
+            ),
+        )
     private val supportsUnprocessed = StudioAudioHardware.supportsUnprocessedAudio(appContext)
 
     private val localDataFlow =
@@ -177,7 +193,9 @@ class EchoRoomViewModel(
     }
 
     fun selectBand(index: Int) {
-        transientState.update { it.copy(selectedBandIndex = index.coerceIn(0, OctaveBand.entries.lastIndex)) }
+        val clamped = index.coerceIn(0, OctaveBand.entries.lastIndex)
+        savedStateHandle["selected_band_index"] = clamped
+        transientState.update { it.copy(selectedBandIndex = clamped) }
     }
 
     fun dismissBanner() {
@@ -389,6 +407,7 @@ class EchoRoomViewModel(
     }
 
     fun setPreviewPro(enabled: Boolean) {
+        if (!BuildConfig.DEBUG && BuildConfig.BILLING_ENABLED) return
         transientState.update { it.copy(previewProOverride = enabled) }
         billingController.setPreviewPro(enabled)
         viewModelScope.launch {
@@ -418,6 +437,17 @@ class EchoRoomViewModel(
 
     fun signOut() {
         syncRepo.signOut()
+    }
+
+    fun deleteCloudData() {
+        viewModelScope.launch {
+            val res = syncRepo.deleteCloudWorkspaceAndSignOut()
+            res.onSuccess {
+                transientState.update { it.copy(statusBanner = "Cloud data deleted and signed out.") }
+            }.onFailure { err ->
+                transientState.update { it.copy(statusBanner = err.message ?: "Cloud deletion unavailable.") }
+            }
+        }
     }
 
     fun syncCloud() {
@@ -558,15 +588,23 @@ class EchoRoomViewModel(
 
     class Factory(private val context: Context) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        override fun <T : ViewModel> create(
+            modelClass: Class<T>,
+            extras: CreationExtras,
+        ): T {
             val appCtx = context.applicationContext
+            val handle = extras.createSavedStateHandle()
             return EchoRoomViewModel(
                 appContext = appCtx,
-                database = EchoRoomDatabase.getInstance(appCtx),
-                prefsRepo = UserPreferencesRepository(appCtx),
+                storage =
+                    EchoRoomStorage(
+                        database = EchoRoomDatabase.getInstance(appCtx),
+                        prefsRepo = UserPreferencesRepository(appCtx),
+                    ),
                 billingController = BillingEntitlementManager(appCtx),
                 syncRepo = FirebaseAcousticSyncRepository(appCtx),
                 aiService = FirebaseTreatmentAiService(appCtx),
+                savedStateHandle = handle,
             ) as T
         }
     }
