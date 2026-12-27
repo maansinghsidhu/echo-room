@@ -80,7 +80,7 @@ object RoomGeometrySolver {
             (0..4).flatMap { p ->
                 (0..4).flatMap { q ->
                     (0..4).mapNotNull { r ->
-                        buildRoomModeOrNull(p, q, r, len, wid, hgt, maxFreqHz)
+                        buildRoomModeOrNull(p, q, r, room, maxFreqHz)
                     }
                 }
             }
@@ -109,27 +109,33 @@ object RoomGeometrySolver {
         p: Int,
         q: Int,
         r: Int,
-        len: Float,
-        wid: Float,
-        hgt: Float,
+        room: RoomDimensions,
         maxFreqHz: Float,
     ): RoomMode? {
+        val len = room.lengthFt.coerceAtLeast(3f)
+        val wid = room.widthFt.coerceAtLeast(3f)
+        val hgt = room.heightFt.coerceAtLeast(3f)
         val nonZero = (if (p > 0) 1 else 0) + (if (q > 0) 1 else 0) + (if (r > 0) 1 else 0)
-        if (nonZero !in 1..2) return null
         val freq =
-            (SPEED_OF_SOUND_FT_PER_SEC / 2f) *
-                sqrt((p / len) * (p / len) + (q / wid) * (q / wid) + (r / hgt) * (r / hgt))
-        if (freq > maxFreqHz) return null
-        val type = if (nonZero == 1) ModeType.AXIAL else ModeType.TANGENTIAL
-        return RoomMode(
-            orderLabel = "($p,$q,$r)",
-            p = p,
-            q = q,
-            r = r,
-            frequencyHz = freq,
-            modeType = type,
-            isClusteredWarning = false,
-        )
+            if (nonZero in 1..2) {
+                (SPEED_OF_SOUND_FT_PER_SEC / 2f) *
+                    sqrt((p / len) * (p / len) + (q / wid) * (q / wid) + (r / hgt) * (r / hgt))
+            } else {
+                Float.MAX_VALUE
+            }
+        return if (freq <= maxFreqHz) {
+            RoomMode(
+                orderLabel = "($p,$q,$r)",
+                p = p,
+                q = q,
+                r = r,
+                frequencyHz = freq,
+                modeType = if (nonZero == 1) ModeType.AXIAL else ModeType.TANGENTIAL,
+                isClusteredWarning = false,
+            )
+        } else {
+            null
+        }
     }
 
     private fun verticalWallStrike(

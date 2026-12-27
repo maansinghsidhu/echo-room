@@ -207,26 +207,18 @@ fun RoomRayTraceCanvas(
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = { offset ->
-                            activeHandle =
-                                resolveDragHandle(
-                                    offset = offset,
-                                    width = size.width.toFloat(),
-                                    height = size.height.toFloat(),
-                                    pad = 22.dp.toPx(),
-                                    geometry = latestGeom,
-                                    hitRadius = 56.dp.toPx(),
-                                )
+                            val bounds = CanvasDragBounds(size.width.toFloat(), size.height.toFloat(), 22.dp.toPx())
+                            activeHandle = resolveDragHandle(offset, bounds, latestGeom, 56.dp.toPx())
                         },
                         onDragEnd = { activeHandle = -1 },
                         onDragCancel = { activeHandle = -1 },
                         onDrag = { change, _ ->
                             change.consume()
+                            val bounds = CanvasDragBounds(size.width.toFloat(), size.height.toFloat(), 22.dp.toPx())
                             val updated =
                                 updateHandleGeometry(
                                     position = change.position,
-                                    width = size.width.toFloat(),
-                                    height = size.height.toFloat(),
-                                    pad = 22.dp.toPx(),
+                                    bounds = bounds,
                                     activeHandle = activeHandle,
                                     geometry = latestGeom,
                                     onSnap = { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
@@ -246,21 +238,35 @@ fun RoomRayTraceCanvas(
     }
 }
 
+private data class CanvasDragBounds(
+    val width: Float,
+    val height: Float,
+    val pad: Float,
+) {
+    val rw: Float get() = (width - pad * 2f).coerceAtLeast(40f)
+    val rh: Float get() = (height - pad * 2f).coerceAtLeast(40f)
+}
+
 private fun resolveDragHandle(
     offset: Offset,
-    width: Float,
-    height: Float,
-    pad: Float,
+    bounds: CanvasDragBounds,
     geometry: SpeakerListenerGeometry,
     hitRadius: Float,
 ): Int {
-    val rw = (width - pad * 2f).coerceAtLeast(40f)
-    val rh = (height - pad * 2f).coerceAtLeast(40f)
     val pts =
         listOf(
-            Offset(pad + geometry.leftSpeakerXNorm * rw, pad + geometry.leftSpeakerYNorm * rh),
-            Offset(pad + geometry.rightSpeakerXNorm * rw, pad + geometry.rightSpeakerYNorm * rh),
-            Offset(pad + geometry.listenerXNorm * rw, pad + geometry.listenerYNorm * rh),
+            Offset(
+                bounds.pad + geometry.leftSpeakerXNorm * bounds.rw,
+                bounds.pad + geometry.leftSpeakerYNorm * bounds.rh,
+            ),
+            Offset(
+                bounds.pad + geometry.rightSpeakerXNorm * bounds.rw,
+                bounds.pad + geometry.rightSpeakerYNorm * bounds.rh,
+            ),
+            Offset(
+                bounds.pad + geometry.listenerXNorm * bounds.rw,
+                bounds.pad + geometry.listenerYNorm * bounds.rh,
+            ),
         )
     val closest = pts.indices.minByOrNull { hypot(pts[it].x - offset.x, pts[it].y - offset.y) }
     val inRange = closest != null && hypot(pts[closest].x - offset.x, pts[closest].y - offset.y) <= hitRadius
@@ -269,17 +275,13 @@ private fun resolveDragHandle(
 
 private fun updateHandleGeometry(
     position: Offset,
-    width: Float,
-    height: Float,
-    pad: Float,
+    bounds: CanvasDragBounds,
     activeHandle: Int,
     geometry: SpeakerListenerGeometry,
     onSnap: () -> Unit,
 ): SpeakerListenerGeometry {
-    val rw = (width - pad * 2f).coerceAtLeast(40f)
-    val rh = (height - pad * 2f).coerceAtLeast(40f)
-    val nx = ((position.x - pad) / rw).coerceIn(0.08f, 0.92f)
-    val ny = ((position.y - pad) / rh).coerceIn(0.08f, 0.92f)
+    val nx = ((position.x - bounds.pad) / bounds.rw).coerceIn(0.08f, 0.92f)
+    val ny = ((position.y - bounds.pad) / bounds.rh).coerceIn(0.08f, 0.92f)
     val snappedX =
         if (activeHandle == 2 && abs(nx - 0.5f) < 0.025f) {
             onSnap()

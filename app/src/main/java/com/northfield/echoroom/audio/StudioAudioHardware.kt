@@ -34,6 +34,24 @@ sealed interface AudioCaptureResult {
     ) : AudioCaptureResult
 }
 
+private data class CaptureSessionConfig(
+    val sampleRate: Int,
+    val maxWaitMs: Long,
+    val usedUnprocessed: Boolean,
+    val onLevelUpdate: (Float) -> Unit,
+)
+
+private class ClapBufferTracker(val sampleRate: Int) {
+    val frameSize = 1024
+    val readBuf = ShortArray(frameSize)
+    val ringBuffer = FloatArray(sampleRate * 2)
+    var writePos = 0
+    var triggered = false
+    var postTriggerSamples = 0
+    val postTriggerTarget = (sampleRate * 1.15f).toInt()
+    var maxPeak = 0f
+}
+
 object StudioAudioHardware {
     fun supportsUnprocessedAudio(context: Context): Boolean {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
@@ -77,10 +95,7 @@ object StudioAudioHardware {
                 } else {
                     readClapWindow(
                         recorder = recorder,
-                        sampleRate = sampleRate,
-                        maxWaitMs = maxWaitMs,
-                        usedUnprocessed = usedUnprocessed,
-                        onLevelUpdate = onLevelUpdate,
+                        config = CaptureSessionConfig(sampleRate, maxWaitMs, usedUnprocessed, onLevelUpdate),
                         scope = this,
                     )
                 }
@@ -96,56 +111,62 @@ object StudioAudioHardware {
 
     private fun readClapWindow(
         recorder: AudioRecord,
-        sampleRate: Int,
-        maxWaitMs: Long,
-        usedUnprocessed: Boolean,
-        onLevelUpdate: (Float) -> Unit,
+        config: CaptureSessionConfig,
         scope: CoroutineScope,
     ): AudioCaptureResult {
-        val frameSize = 1024
-        val readBuf = ShortArray(frameSize)
-        val ringBuffer = FloatArray(sampleRate * 2)
-        var writePos = 0
-        var triggered = false
-        var postTriggerSamples = 0
-        val postTriggerTarget = (sampleRate * 1.15f).toInt()
-        var maxPeak = 0f
+        val tracker = ClapBufferTracker(config.sampleRate)
         val startMs = System.currentTimeMillis()
+        var timedOut = false
         var keepReading = true
 
         while (scope.isActive && keepReading) {
-            val read = recorder.read(readBuf, 0, frameSize)
+            val read = recorder.read(tracker.readBuf, 0, tracker.frameSize)
             if (read <= 0) {
                 keepReading = false
             } else {
-                val framePeak = copyNormalizedFrame(readBuf, read, ringBuffer, writePos)
-                writePos = (writePos + read).coerceAtMost(ringBuffer.size)
-                maxPeak = max(maxPeak, framePeak)
-                onLevelUpdate(computeFrameDbfs(readBuf, read))
-
-                if (!triggered && framePeak >= 0.24f) {
-                    triggered = true
-                    writePos = copyNormalizedFrameReset(readBuf, read, ringBuffer)
-                } else if (triggered) {
-                    postTriggerSamples += read
-                    if (postTriggerSamples >= postTriggerTarget || writePos >= ringBuffer.size) {
-                        keepReading = false
-                    }
-                } else if (writePos >= ringBuffer.size - frameSize) {
-                    writePos = 0
-                }
-
-                if (!triggered && System.currentTimeMillis() - startMs > maxWaitMs) {
-                    return AudioCaptureResult.Failure(
-                        "No clap transient within 5s. Clap near mic or run Studio Reference Impulse.",
-                    )
+                keepReading = processClapFrame(tracker, read, config.onLevelUpdate)
+                if (!tracker.triggered && System.currentTimeMillis() - startMs > config.maxWaitMs) {
+                    timedOut = true
+                    keepReading = false
                 }
             }
         }
 
-        val captured = ringBuffer.copyOf(writePos.coerceAtLeast(2048))
-        val peakDb = (20f * log10(maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
-        return AudioCaptureResult.Success(captured, usedUnprocessed, peakDb)
+        return if (timedOut) {
+            AudioCaptureResult.Failure(
+                "No clap transient within 5s. Clap near mic or run Studio Reference Impulse.",
+            )
+        } else {
+            val captured = tracker.ringBuffer.copyOf(tracker.writePos.coerceAtLeast(2048))
+            val peakDb = (20f * log10(tracker.maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
+            AudioCaptureResult.Success(captured, config.usedUnprocessed, peakDb)
+        }
+    }
+
+    private fun processClapFrame(
+        tracker: ClapBufferTracker,
+        read: Int,
+        onLevelUpdate: (Float) -> Unit,
+    ): Boolean {
+        val framePeak = copyNormalizedFrame(tracker.readBuf, read, tracker.ringBuffer, tracker.writePos)
+        tracker.writePos = (tracker.writePos + read).coerceAtMost(tracker.ringBuffer.size)
+        tracker.maxPeak = max(tracker.maxPeak, framePeak)
+        onLevelUpdate(computeFrameDbfs(tracker.readBuf, read))
+
+        if (!tracker.triggered && framePeak >= 0.24f) {
+            tracker.triggered = true
+            tracker.writePos = copyNormalizedFrameReset(tracker.readBuf, read, tracker.ringBuffer)
+            return true
+        }
+        if (tracker.triggered) {
+            tracker.postTriggerSamples += read
+            return tracker.postTriggerSamples < tracker.postTriggerTarget &&
+                tracker.writePos < tracker.ringBuffer.size
+        }
+        if (tracker.writePos >= tracker.ringBuffer.size - tracker.frameSize) {
+            tracker.writePos = 0
+        }
+        return true
     }
 
     @SuppressLint("MissingPermission")
@@ -177,7 +198,12 @@ object StudioAudioHardware {
             }
 
             try {
-                executeSweepCapture(recorder, track, sweepPcm, sampleRate, usedUnprocessed, onLevelUpdate)
+                executeSweepCapture(
+                    recorder = recorder,
+                    track = track,
+                    sweepPcm = sweepPcm,
+                    config = CaptureSessionConfig(sampleRate, 0L, usedUnprocessed, onLevelUpdate),
+                )
             } catch (sec: SecurityException) {
                 AudioCaptureResult.Failure("Microphone permission denied: ${sec.message ?: "check Settings"}")
             } catch (err: IllegalStateException) {
@@ -194,12 +220,10 @@ object StudioAudioHardware {
         recorder: AudioRecord,
         track: AudioTrack,
         sweepPcm: ShortArray,
-        sampleRate: Int,
-        usedUnprocessed: Boolean,
-        onLevelUpdate: (Float) -> Unit,
+        config: CaptureSessionConfig,
     ): AudioCaptureResult =
         coroutineScope {
-            val captureTarget = sweepPcm.size + (sampleRate * 1.0f).toInt()
+            val captureTarget = sweepPcm.size + (config.sampleRate * 1.0f).toInt()
             val captured = FloatArray(captureTarget)
             var pos = 0
             var maxPeak = 0f
@@ -222,14 +246,14 @@ object StudioAudioHardware {
                     val framePeak = copyNormalizedFrame(readBuf, n, captured, pos)
                     pos += n
                     maxPeak = max(maxPeak, framePeak)
-                    onLevelUpdate(computeFrameDbfs(readBuf, n))
+                    config.onLevelUpdate(computeFrameDbfs(readBuf, n))
                 }
             }
             playJob.join()
 
-            val ir = AcousticDspEngine.deconvolveRecordedSweep(captured.copyOf(pos), sampleRate)
+            val ir = AcousticDspEngine.deconvolveRecordedSweep(captured.copyOf(pos), config.sampleRate)
             val peakDb = (20f * log10(maxPeak.coerceAtLeast(1e-5f))).coerceIn(-80f, 0f)
-            AudioCaptureResult.Success(ir, usedUnprocessed, peakDb)
+            AudioCaptureResult.Success(ir, config.usedUnprocessed, peakDb)
         }
 
     private fun copyNormalizedFrame(

@@ -50,16 +50,12 @@ object MicCalibrationParser {
     private fun parsePointRow(rawLine: String): CalibrationPoint? {
         val trimmed = rawLine.trim()
         val isComment = trimmed.isEmpty() || COMMENT_PREFIXES.any { trimmed.startsWith(it) }
-        if (isComment) return null
-
-        val tokens = trimmed.split(DELIMITER_REGEX).filter { it.isNotEmpty() }
-        if (tokens.size < 2) return null
-
-        val freq = tokens[0].toFloatOrNull()
-        val offset = tokens[1].toFloatOrNull()
-        val validNumbers =
-            freq != null && offset != null && freq.isFinite() && offset.isFinite()
-        val inBounds = validNumbers && freq!! in 5f..24000f && offset!! in -35f..35f
-        return if (inBounds) CalibrationPoint(freq!!, offset!!) else null
+        val tokens = if (isComment) emptyList() else trimmed.split(DELIMITER_REGEX).filter { it.isNotEmpty() }
+        val freq = tokens.getOrNull(0)?.toFloatOrNull()
+        val offset = tokens.getOrNull(1)?.toFloatOrNull()
+        val valid =
+            freq != null && offset != null && freq.isFinite() && offset.isFinite() &&
+                freq in 5f..24000f && offset in -35f..35f
+        return if (valid) CalibrationPoint(freq!!, offset!!) else null
     }
 }
