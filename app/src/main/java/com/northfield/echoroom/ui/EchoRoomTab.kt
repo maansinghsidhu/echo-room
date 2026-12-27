@@ -1,19 +1,21 @@
 package com.northfield.echoroom.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.northfield.echoroom.R
 
 enum class EchoRoomTab(
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
     val tag: String,
 ) {
-    DECAY("Decay", Icons.Outlined.GraphicEq, "nav_decay"),
-    RAYTRACE("Ray-Trace", Icons.Outlined.GridOn, "nav_raytrace"),
-    TREATMENT("AI Plan", Icons.Outlined.AutoAwesome, "nav_treatment"),
-    STUDIO("Studio", Icons.Outlined.Tune, "nav_studio"),
+    DECAY(R.string.tab_decay, Icons.Outlined.GraphicEq, "nav_decay"),
+    RAYTRACE(R.string.tab_raytrace, Icons.Outlined.GridOn, "nav_raytrace"),
+    TREATMENT(R.string.tab_treatment, Icons.Outlined.AutoAwesome, "nav_treatment"),
+    STUDIO(R.string.tab_studio, Icons.Outlined.Tune, "nav_studio"),
 }

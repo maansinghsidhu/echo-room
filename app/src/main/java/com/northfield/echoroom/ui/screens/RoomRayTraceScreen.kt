@@ -23,8 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.echoroom.R
 import com.northfield.echoroom.domain.AcousticDspEngine
 import com.northfield.echoroom.domain.ModeType
 import com.northfield.echoroom.domain.ReflectionStrike
@@ -34,6 +36,7 @@ import com.northfield.echoroom.domain.RoomPurpose
 import com.northfield.echoroom.domain.SpeakerListenerGeometry
 import com.northfield.echoroom.ui.EchoRoomUiState
 import com.northfield.echoroom.ui.components.RoomRayTraceCanvas
+import com.northfield.echoroom.ui.labelRes
 import com.northfield.echoroom.ui.theme.MonoTabularStyle
 import java.util.Locale
 
@@ -125,11 +128,11 @@ private fun RayTraceInteractiveCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "2D Mirror-Image Ray-Trace",
+                        text = stringResource(R.string.label_raytrace_title),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        text = "Drag L/R monitors or MIC to locate 1st-reflection panel strike zones.",
+                        text = stringResource(R.string.raytrace_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -138,7 +141,7 @@ private fun RayTraceInteractiveCard(
                     onClick = {},
                     label = {
                         Text(
-                            text = "Grade $modalGrade • ~${fmt2(sabineEst)}s",
+                            text = stringResource(R.string.raytrace_grade_chip, modalGrade, fmt2(sabineEst)),
                             style = MonoTabularStyle,
                         )
                     },
@@ -174,10 +177,10 @@ private fun RoomDimensionControlsCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Room Geometry & Sabine Absorption", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.label_room_geometry), style = MaterialTheme.typography.titleMedium)
 
             DimensionSlider(
-                label = "Length",
+                label = stringResource(R.string.label_dim_length),
                 valueText = formatDim(room.lengthFt, metric),
                 value = room.lengthFt,
                 range = 8f..40f,
@@ -185,7 +188,7 @@ private fun RoomDimensionControlsCard(
                 onChange = { onUpdateRoom(it, null, null, null, null) },
             )
             DimensionSlider(
-                label = "Width",
+                label = stringResource(R.string.label_dim_width),
                 valueText = formatDim(room.widthFt, metric),
                 value = room.widthFt,
                 range = 7f..32f,
@@ -193,7 +196,7 @@ private fun RoomDimensionControlsCard(
                 onChange = { onUpdateRoom(null, it, null, null, null) },
             )
             DimensionSlider(
-                label = "Ceiling Height",
+                label = stringResource(R.string.label_dim_ceiling),
                 valueText = formatDim(room.heightFt, metric),
                 value = room.heightFt,
                 range = 7f..18f,
@@ -201,7 +204,7 @@ private fun RoomDimensionControlsCard(
                 onChange = { onUpdateRoom(null, null, it, null, null) },
             )
             DimensionSlider(
-                label = "Listener Depth",
+                label = stringResource(R.string.label_listener_depth),
                 valueText = "${(geometry.listenerYNorm * 100).toInt()}%",
                 value = geometry.listenerYNorm,
                 range = 0.28f..0.85f,
@@ -228,7 +231,7 @@ private fun RoomPurposeAndSabineControls(
     onOpenPaywall: () -> Unit,
 ) {
     Text(
-        text = "Room Purpose",
+        text = stringResource(R.string.label_room_purpose),
         style = MaterialTheme.typography.labelLarge,
         modifier = Modifier.padding(top = 4.dp),
     )
@@ -240,32 +243,32 @@ private fun RoomPurposeAndSabineControls(
             FilterChip(
                 selected = room.purpose == purpose,
                 onClick = { onUpdateRoom(null, null, null, purpose, null) },
-                label = { Text(purpose.displayName) },
+                label = { Text(stringResource(purpose.labelRes())) },
             )
         }
     }
 
     if (isPro) {
         Text(
-            text = "Custom Sabine Absorption Presets (α = ${fmt2(room.sabineAbsorptionAlpha)})",
+            text = stringResource(R.string.label_sabine_presets, fmt2(room.sabineAbsorptionAlpha)),
             style = MaterialTheme.typography.labelLarge,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
-                "Drywall (0.12)" to 0.12f,
-                "Studio Treated (0.28)" to 0.28f,
-                "Vocal Booth (0.52)" to 0.52f,
-            ).forEach { (label, alpha) ->
+                R.string.preset_drywall to 0.12f,
+                R.string.preset_studio_treated to 0.28f,
+                R.string.preset_vocal_booth to 0.52f,
+            ).forEach { (labelRes, alpha) ->
                 FilterChip(
                     selected = kotlin.math.abs(room.sabineAbsorptionAlpha - alpha) < 0.03f,
                     onClick = { onUpdateRoom(null, null, null, null, alpha) },
-                    label = { Text(label) },
+                    label = { Text(stringResource(labelRes)) },
                 )
             }
         }
     } else {
         TextButton(onClick = onOpenPaywall) {
-            Text("Unlock Custom Sabine Absorption Presets with Pro")
+            Text(stringResource(R.string.action_unlock_sabine_pro))
         }
     }
 }
@@ -311,10 +314,10 @@ private fun FirstReflectionStrikesCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("First-Reflection Wall Strike Coordinates", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.label_first_reflections), style = MaterialTheme.typography.titleMedium)
             if (priorityStrikes.isEmpty()) {
                 Text(
-                    text = "All 1st-order reflections exceed 20 ms delay. Room geometry avoids early comb filtering.",
+                    text = stringResource(R.string.raytrace_no_early_strikes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -364,13 +367,17 @@ private fun StandingWaveModesCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Standing-Wave Modes (< 300 Hz)",
+                    text = stringResource(R.string.label_modes_card_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text("Modal Grade $modalGrade", style = MonoTabularStyle, color = MaterialTheme.colorScheme.secondary)
+                Text(
+                    text = stringResource(R.string.label_modal_grade, modalGrade),
+                    style = MonoTabularStyle,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
             }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -405,22 +412,25 @@ private fun MultiRoomComparisonCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Multi-Room Before / After Matrix", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.label_multi_room_matrix), style = MaterialTheme.typography.titleMedium)
             if (!state.entitlement.isProActive) {
                 Text(
-                    text = "Compare untreated vs. treated RT60 across saved rooms with EchoRoom Pro.",
+                    text = stringResource(R.string.multi_room_pro_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Button(onClick = onOpenPaywall, modifier = Modifier.testTag("btn_unlock_matrix_pro")) {
-                    Text("Unlock Pro Comparison Matrix")
+                    Text(stringResource(R.string.action_unlock_matrix_pro))
                 }
             } else {
                 state.savedRooms.forEach { (room, _) ->
                     val latest = state.measurements.firstOrNull { it.roomId == room.id }
                     val rtText =
-                        latest?.let { "${fmt2(it.averageRt60Seconds)}s measured" }
-                            ?: "${fmt2(AcousticDspEngine.calculateSabineRt60(room))}s Sabine est."
+                        latest?.let { stringResource(R.string.label_rt60_measured, fmt2(it.averageRt60Seconds)) }
+                            ?: stringResource(
+                                R.string.label_rt60_sabine,
+                                fmt2(AcousticDspEngine.calculateSabineRt60(room)),
+                            )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

@@ -43,13 +43,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.echoroom.R
 import com.northfield.echoroom.domain.ImpulseMeasurement
 import com.northfield.echoroom.domain.OctaveBand
 import com.northfield.echoroom.ui.EchoRoomUiState
 import com.northfield.echoroom.ui.components.OctaveTargetBandChart
 import com.northfield.echoroom.ui.components.SchroederDecayCurveCanvas
+import com.northfield.echoroom.ui.labelRes
 import com.northfield.echoroom.ui.theme.MonoTabularStyle
 import java.text.DateFormat
 import java.util.Date
@@ -113,7 +116,7 @@ fun ImpulseDecayScreen(
         if (state.measurements.isNotEmpty()) {
             item {
                 Text(
-                    text = "Captured Sweeps & Impulses (${state.measurements.size})",
+                    text = stringResource(R.string.label_history_title, state.measurements.size),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -147,18 +150,24 @@ private fun DeleteMeasurementDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete Measurement?") },
+        title = { Text(stringResource(R.string.dialog_delete_measurement_title)) },
         text = {
-            Text("Remove \"${target.sourceLabel}\" (${fmt2(target.averageRt60Seconds)}s RT60) from history?")
+            Text(
+                stringResource(
+                    R.string.dialog_delete_measurement_body,
+                    target.sourceLabel,
+                    fmt2(target.averageRt60Seconds),
+                ),
+            )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Delete")
+                Text(stringResource(R.string.action_delete))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )
@@ -192,9 +201,13 @@ private fun CaptureStudioHeroCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "${state.activeRoom.purpose.displayName} • Target " +
-                            "${fmt2(state.activeRoom.purpose.targetMinRt60)}–" +
-                            "${fmt2(state.activeRoom.purpose.targetMaxRt60)}s",
+                        text =
+                            stringResource(
+                                R.string.impulse_target_range,
+                                stringResource(state.activeRoom.purpose.labelRes()),
+                                fmt2(state.activeRoom.purpose.targetMinRt60),
+                                fmt2(state.activeRoom.purpose.targetMaxRt60),
+                            ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -203,11 +216,12 @@ private fun CaptureStudioHeroCard(
                     onClick = {},
                     label = {
                         Text(
-                            text = if (state.preferences.preferUnprocessedAudio && state.supportsUnprocessedAudio) {
-                                "UNPROCESSED"
-                            } else {
-                                "RAW/MIC"
-                            },
+                            text =
+                                if (state.preferences.preferUnprocessedAudio && state.supportsUnprocessedAudio) {
+                                    stringResource(R.string.chip_unprocessed_source)
+                                } else {
+                                    stringResource(R.string.chip_raw_mic_source)
+                                },
                             style = MonoTabularStyle,
                         )
                     },
@@ -218,7 +232,12 @@ private fun CaptureStudioHeroCard(
                 val meterNorm = ((state.liveDbfs + 60f) / 60f).coerceIn(0.05f, 1f)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "${state.captureStatusText} (${fmt1(state.liveDbfs)} dBFS)",
+                        text =
+                            stringResource(
+                                R.string.capture_status_dbfs,
+                                state.captureStatusText,
+                                fmt1(state.liveDbfs),
+                            ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -258,7 +277,7 @@ private fun CaptureActionButtonsRow(
         ) {
             Icon(Icons.Outlined.Mic, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Capture Clap RT60")
+            Text(stringResource(R.string.action_capture_clap))
         }
 
         OutlinedButton(
@@ -268,7 +287,7 @@ private fun CaptureActionButtonsRow(
         ) {
             Icon(Icons.Outlined.GraphicEq, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Log-Sine Sweep")
+            Text(stringResource(R.string.action_capture_sweep))
         }
 
         OutlinedButton(
@@ -276,7 +295,7 @@ private fun CaptureActionButtonsRow(
             enabled = !isCapturing,
             modifier = Modifier.testTag("btn_demo_impulse"),
         ) {
-            Text("Studio Reference Impulse")
+            Text(stringResource(R.string.action_demo_impulse))
         }
     }
 }
@@ -297,21 +316,27 @@ private fun NativeAudioUtilitiesRow(
         AssistChip(
             onClick = onImportCalibration,
             modifier = Modifier.testTag("btn_import_cal"),
-            leadingIcon = { Icon(Icons.Outlined.Tune, contentDescription = "Import microphone calibration") },
-            label = { Text(micProfileName ?: "Import .cal Mic") },
+            leadingIcon = {
+                Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.cd_import_cal))
+            },
+            label = { Text(micProfileName ?: stringResource(R.string.action_import_cal)) },
         )
         AssistChip(
             onClick = onShareSweepWav,
             modifier = Modifier.testTag("btn_share_sweep_wav"),
-            leadingIcon = { Icon(Icons.Outlined.AudioFile, contentDescription = "Share sweep WAV") },
-            label = { Text("Share Sweep WAV") },
+            leadingIcon = {
+                Icon(Icons.Outlined.AudioFile, contentDescription = stringResource(R.string.cd_share_sweep_wav))
+            },
+            label = { Text(stringResource(R.string.action_share_sweep_wav)) },
         )
         if (hasMeasurement) {
             AssistChip(
                 onClick = onExportCsv,
                 modifier = Modifier.testTag("btn_export_csv"),
-                leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = "Export CSV") },
-                label = { Text("Export CSV") },
+                leadingIcon = {
+                    Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.cd_export_csv))
+                },
+                label = { Text(stringResource(R.string.action_export_csv)) },
             )
         }
     }
@@ -327,17 +352,16 @@ private fun EmptyImpulseCard(onRunDemoImpulse: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Ready for First Acoustic Impulse",
+                text = stringResource(R.string.label_empty_impulse),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text = "Clap sharply, run a 20 Hz–18 kHz log-sine sweep, or synthesize a reference studio impulse " +
-                    "to compute 63 Hz–8 kHz Schroeder EDT, T20, T30, and RT60 decay times.",
+                text = stringResource(R.string.empty_impulse_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onRunDemoImpulse, modifier = Modifier.testTag("btn_empty_demo_impulse")) {
-                Text("Run Studio Reference Impulse")
+                Text(stringResource(R.string.action_run_demo_impulse))
             }
         }
     }
@@ -368,7 +392,7 @@ private fun OctaveAndSchroederCard(
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(
-                        text = "63 Hz – 8 kHz RT60 Spectrum",
+                        text = stringResource(R.string.label_spectrum_title),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -382,7 +406,7 @@ private fun OctaveAndSchroederCard(
                     )
                 }
                 Text(
-                    text = "AVG ${fmt2(measurement.averageRt60Seconds)}s",
+                    text = stringResource(R.string.label_avg_rt60, fmt2(measurement.averageRt60Seconds)),
                     style = MonoTabularStyle.copy(color = MaterialTheme.colorScheme.primary),
                     modifier = Modifier.testTag("txt_avg_rt60"),
                 )
@@ -410,7 +434,7 @@ private fun OctaveAndSchroederCard(
 
             if (selectedBand != null) {
                 Text(
-                    text = "${selectedBand.band.centerHz} Hz Schroeder Backward Integration (dB)",
+                    text = stringResource(R.string.label_schroeder_curve, selectedBand.band.centerHz),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 SchroederDecayCurveCanvas(curveDb = selectedBand.schroederCurveDb)
@@ -476,8 +500,12 @@ private fun MeasurementHistoryRow(
                 )
                 Text(
                     text =
-                        "$dateLabel • Avg ${fmt2(measurement.averageRt60Seconds)}s • " +
-                            "Grade ${measurement.modalGrade}",
+                        stringResource(
+                            R.string.label_history_meta,
+                            dateLabel,
+                            fmt2(measurement.averageRt60Seconds),
+                            measurement.modalGrade,
+                        ),
                     style = MonoTabularStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -485,7 +513,7 @@ private fun MeasurementHistoryRow(
             IconButton(onClick = onDeleteClick) {
                 Icon(
                     imageVector = Icons.Outlined.DeleteOutline,
-                    contentDescription = "Delete measurement",
+                    contentDescription = stringResource(R.string.cd_delete_measurement),
                 )
             }
         }
